@@ -2,7 +2,9 @@
 
 Ứng dụng web lập và luận giải lá số Tử Vi theo trường phái Việt Nam (Thái Thứ Lang). Phần luận giải lấy từ sách *Tử Vi Đẩu Số Tinh Thành* (Đại Đức Sơn Nhân), chạy hoàn toàn trên trình duyệt, không cần mạng AI hay tài khoản nào.
 
-## Cách mở
+**Dùng ngay:** https://leminhdbchn-hary.github.io/tuvi-app/
+
+## Cách mở trên máy
 
 Trình duyệt không cho trang mở thẳng bằng `file://` đọc các file JSON, nên cần chạy một máy chủ tĩnh nhỏ:
 
@@ -12,7 +14,7 @@ python3 -m http.server 8000
 
 Rồi mở http://localhost:8000 trong trình duyệt.
 
-Hoặc bật **GitHub Pages** (Settings → Pages → Deploy from branch `main`, thư mục `/`) để có đường link gửi cho người khác. Lưu ý: GitHub Pages của tài khoản miễn phí chỉ dùng được với repo công khai.
+Hoặc bật **GitHub Pages** (Settings → Pages → Deploy from branch `main`, thư mục `/`) để có đường link gửi cho người khác.
 
 ## Tính năng
 
