@@ -2,7 +2,7 @@
 
 Ứng dụng web lập và luận giải lá số Tử Vi theo trường phái Việt Nam (Thái Thứ Lang). Phần luận giải lấy từ sách *Tử Vi Đẩu Số Tinh Thành* (Đại Đức Sơn Nhân), chạy hoàn toàn trên trình duyệt, không cần mạng AI hay tài khoản nào.
 
-**Dùng ngay:** https://leminhdbchn-hary.github.io/tuvi-app/
+**Dùng ngay:** https://leminhdbchn-hary.github.io/tuvilaso/
 
 ## Cách mở trên máy
 
