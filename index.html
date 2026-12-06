@@ -73,6 +73,8 @@ svg.tp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
 .panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 @media(max-width:980px){.panel{position:static;max-height:none}}
+.plain h5{font-size:16px;margin:14px 0 4px;color:var(--red)}
+.plain ul.pb{margin:4px 0 10px;padding-left:20px}.plain ul.pb li{margin:3px 0}.plain ul.pb li.bad b{color:var(--ink,#333)}
 .ptabs{display:flex;gap:4px;padding:10px 10px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3;flex-wrap:wrap}
 .ptabs button{border:0;background:transparent;padding:9px 12px;font:700 15px/1.2 inherit;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent}
 .ptabs button[aria-selected=true]{color:var(--red);border-color:var(--red)}
@@ -184,6 +186,7 @@ a{color:var(--red)}
 
 <script src="engine.js" charset="utf-8"></script>
 <script src="plain.js" charset="utf-8"></script>
+<script src="extra.js" charset="utf-8"></script>
 <script>
 {
 const T = window.TuVi, CHI = T.CHI, CAN = T.CAN;
@@ -416,7 +419,7 @@ function plainSection(p){
   if (p.than) h += `<p>Thân cư ở cung này, nên chuyện của cung ${esc(p.cung)} càng về sau càng quan trọng với bạn.</p>`;
   if (p.b===C.luu.daihan) h += `<p>Bạn đang đi đại hạn ở cung này (${p.daihan}–${p.daihan+9} tuổi), nên những điều trên đang ảnh hưởng rõ trong 10 năm này.</p>`;
   if (p.b===C.luu.tieuhan) h += `<p>Năm ${C.luu.year} tiểu hạn rơi vào cung này, chuyện thuộc cung ${esc(p.cung)} sẽ nổi bật trong năm.</p>`;
-  return h + '</div>';
+  return h + '</div>' + extraSection(p);
 }
 function plainShort(p){
   const stars = p.chinh.length ? p.chinh : at(p.b+6).chinh, src = p.chinh.length ? p : at(p.b+6);
@@ -424,6 +427,73 @@ function plainShort(p){
   const s = stars[0], line = starLine(s, p.cung), d = src.dac[s];
   const tone = 'MV'.includes(d) ? ' Sao sáng nên khá thuận.' : d==='H' ? ' Sao hãm nên cần cố gắng nhiều hơn.' : '';
   return (p.chinh.length?'':'Vô chính diệu, mượn sao đối diện. ') + line + tone;
+}
+
+// ---------- luận giải tổng hợp (dữ liệu tĩnh trong extra.js) ----------
+const EX = window.EXTRA;
+const starsIn = p => [...p.chinh, ...p.phu, ...p.vong, ...Object.values(p.hoa), p.thaitue, p.bacsi].filter(Boolean);
+function boOf(p){ return p.chinh.length===2 ? EX.BO.find(x=>x.s.every(s=>p.chinh.includes(s))) : null; }
+function phuBo(p, wide){
+  const pool = new Set((wide ? tptc(p.b) : [p]).flatMap(starsIn));
+  const out=[], seen=new Set();
+  EX.PHUBO.forEach(x=>{ if (seen.has(x.t)) return; if (x.a.every(s=>pool.has(s))) { seen.add(x.t); out.push(x); } });
+  return out;
+}
+function extraSection(p){
+  let h = '';
+  const bo = boOf(p), isM = p.b===C.menh;
+  if (bo) h += `<p><b>${esc(bo.t)}</b>: ${esc(isM ? bo.menh : bo.y)}</p>`;
+  const pb = phuBo(p, isM);
+  if (pb.length) h += `<p class="note">${isM?'Bộ sao hội trong tam phương tứ chính':'Bộ sao trong cung'}:</p><ul class="pb">${pb.map(x=>`<li class="${x.k}"><b>${esc(x.t)}</b>: ${esc(x.x)}</li>`).join('')}</ul>`;
+  if (isM && p.truongsinh && EX.TS[p.truongsinh]) h += `<p>${esc(EX.TS[p.truongsinh])}</p>`;
+  if (isM && p.vong.length) h += `<p>Mệnh gặp ${esc([...new Set(p.vong)].join(', '))}: tuổi trẻ thường gặp trở ngại hoặc phải tự lập sớm, sau khoảng 30 tuổi (Triệt) hoặc trung niên (Tuần) mới hanh thông hơn. Sao xấu ở Mệnh cũng nhờ vậy mà bớt hại.</p>`;
+  const lh = Object.entries(p.luuHoa||{});
+  if (lh.length) h += `<p>Năm ${C.luu.year}: ${lh.map(([s,x])=>`${x.replace('Hóa','Lưu Hóa')} rơi vào ${s}, ${EX.LUUHOA[x]} ${EX.TOPIC[p.cung]}`).map(esc).join('; ')}.</p>`;
+  if (isM) { const adv = p.chinh.map(s=>EX.ADVICE[s]).filter(Boolean); if (adv.length) h += `<p><b>Lời khuyên:</b> ${esc(adv.join(' '))}</p>`; }
+  return h ? `<div class="plain"><h4>Luận giải tổng hợp</h4>${h}<p class="src">Biên soạn từ kiến thức tử vi phổ thông, chỉ để tham khảo.</p></div>` : '';
+}
+function starText(p, key){
+  const stars = p.chinh.length ? p.chinh : at(p.b+6).chinh;
+  if (!stars.length) return '';
+  const src = p.chinh.length ? p : at(p.b+6);
+  return stars.map(s=>{ const t = PL.STAR[s] && PL.STAR[s][key]; const d = src.dac[s]; return t ? t + (d==='H' ? ` (${s} hãm nên điểm tốt giảm bớt.)` : '') : ''; }).filter(Boolean).join(' ');
+}
+function luanTong(){
+  const m = at(C.menh), L = C.luu, hanh = EX.HANH[C.banMenhH];
+  const byCung = n => C.P.find(p=>p.cung===n);
+  const sec = (t, body) => body ? `<h5>${t}</h5>${body}` : '';
+  const P_ = t => t ? `<p>${esc(t)}</p>` : '';
+  let tc = P_(m.chinh.length ? starText(m,'menh') : 'Mệnh vô chính diệu: tính cách linh hoạt, dễ thích nghi, chịu ảnh hưởng nhiều của môi trường và các sao ở cung đối diện. ' + starText(m,'menh'));
+  const bo = boOf(m); if (bo) tc += P_(bo.menh);
+  if (hanh) tc += P_(hanh.t);
+  if (m.truongsinh) tc += P_(EX.TS[m.truongsinh]);
+  const pb = phuBo(m, true);
+  if (pb.length) tc += P_('Các bộ sao hội về Mệnh: ' + pb.map(x=>x.t+' ('+x.x.split(':')[0].split('.')[0].toLowerCase()+')').join(', ') + '.');
+  const ql = byCung('Quan Lộc'), tb = byCung('Tài Bạch');
+  let cv = P_(starText(ql,'viec')) + P_(starText(tb,'tien'));
+  const cvBo = [...phuBo(ql,false), ...phuBo(tb,false)].map(x=>x.t+': '+x.x);
+  if (cvBo.length) cv += P_(cvBo.join(' '));
+  if (hanh) cv += P_(`Theo bản mệnh ${C.banMenhH}, các ngành có thể hợp: ${hanh.nghe}.`);
+  const pt = byCung('Phu Thê');
+  let tt = P_(starText(pt,'tinh'));
+  const ptBo = phuBo(pt,false); if (ptBo.length) tt += P_(ptBo.map(x=>x.t+': '+x.x).join(' '));
+  const boPT = boOf(pt); if (boPT) tt += P_(`Cung Phu Thê có ${boPT.t}: ${boPT.y.charAt(0).toLowerCase()+boPT.y.slice(1)}`);
+  const tu = byCung('Tử Tức'); if (tu) { const t = starText(tu,'nguoi'); if (t) tt += P_('Con cái ' + t); }
+  const ta = byCung('Tật Ách');
+  let sk = P_(starText(ta,'suc'));
+  if (EX.SUC[C.banMenhH]) sk += P_(`Theo bản mệnh ${C.banMenhH}, nên để ý thêm ${EX.SUC[C.banMenhH]}.`);
+  if (starsIn(ta).some(s=>['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp','Thiên Hình'].includes(s))) sk += P_('Cung Tật Ách có sát tinh: đề phòng tai nạn, va chạm, phẫu thuật nhỏ; nên lái xe cẩn thận và khám sức khỏe định kỳ.');
+  let vh = '';
+  if (L.daihan!=null) { const dh = at(L.daihan); vh += P_(`Đại hạn ${dh.daihan}–${dh.daihan+9} tuổi ở cung ${dh.cung}. ${EX.DAIHAN[dh.cung]} ${dh.chinh.length ? 'Sao chủ đạo của giai đoạn này: ' + dh.chinh.join(', ') + ' (' + dh.chinh.map(s=>PL.STAR[s].ban.split(',')[0].toLowerCase()).join('; ') + ').' : 'Cung vô chính diệu nên giai đoạn này chịu ảnh hưởng nhiều của hoàn cảnh.'}`); }
+  const th = at(L.tieuhan);
+  vh += P_(`Năm ${L.year}, tiểu hạn ở cung ${th.cung}: chuyện ${EX.TOPIC[th.cung]} sẽ nổi bật trong năm.`);
+  const lh = []; C.P.forEach(p=>Object.entries(p.luuHoa||{}).forEach(([s,x])=>lh.push(`${x.replace('Hóa','Lưu Hóa')} (${s}) vào cung ${p.cung}, ${EX.LUUHOA[x]} ${EX.TOPIC[p.cung]}`)));
+  if (lh.length) vh += `<ul>${lh.map(x=>`<li>${esc(x)}.</li>`).join('')}</ul>`;
+  let lk = '';
+  const adv = m.chinh.map(s=>EX.ADVICE[s]).filter(Boolean); if (adv.length) lk += P_(adv.join(' '));
+  if (hanh) lk += P_(`Màu hợp với bản mệnh ${C.banMenhH}: ${hanh.mau}. Màu nên hạn chế: ${hanh.ky}.`);
+  lk += P_('Lá số chỉ cho thấy xu hướng. Sự chăm chỉ, lựa chọn và cách sống của bạn mới quyết định phần lớn kết quả.');
+  return `<div class="plain essay"><h4>Bài luận giải tổng hợp</h4>${sec('Tính cách',tc)}${sec('Công việc và tiền bạc',cv)}${sec('Tình cảm và gia đình',tt)}${sec('Sức khỏe',sk)}${sec('Vận hạn năm '+L.year,vh)}${sec('Lời khuyên',lk)}<p class="src">Tổng hợp tự động từ các sao trên lá số và kiến thức tử vi phổ thông, chỉ để tham khảo.</p></div>`;
 }
 
 // ---------- tổng quan & cách cục ----------
@@ -481,7 +551,7 @@ function firstHit(p){
 function tongQuan(){
   const m = at(C.menh), th = at(C.than), L = C.luu, dh = L.daihan!=null?at(L.daihan):null, tih = at(L.tieuhan);
   let h = `<h3>Tổng quan lá số</h3>
-  <div class="chips"><span class="chip">Mệnh tại ${CHI[C.menh]}: ${esc(m.chinh.join(', ')||'vô chính diệu')}</span><span class="chip">${C.cucName}</span><span class="chip">Bản mệnh ${C.banMenh}</span></div>
+  <div class="chips"><span class="chip">Mệnh tại ${CHI[C.menh]}: ${esc(m.chinh.join(', ')||'vô chính diệu')}</span><span class="chip">${C.cucName}</span><span class="chip">Bản mệnh ${C.banMenh}</span></div>${luanTong()}
   <h4>Mệnh, Cục, Thân</h4>
   <p>${QH[T.quanHe(C.banMenhH,C.cucH)]} (Bản mệnh ${C.banMenhH}, ${C.cucName}).</p>
   <p>${C.yang===(C.menh%2===0)?'Âm dương thuận lý: tuổi '+(C.yang?'dương':'âm')+' có Mệnh ở cung '+(C.yang?'dương':'âm')+', mọi việc thuận hơn.':'Âm dương nghịch lý: tuổi '+(C.yang?'dương':'âm')+' mà Mệnh ở cung '+(C.yang?'âm':'dương')+', thường phải cố gắng nhiều hơn.'}</p>

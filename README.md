@@ -18,7 +18,8 @@ Hoặc bật **GitHub Pages** (Settings → Pages → Deploy from branch `main`,
 
 - Nhập ngày giờ sinh (dương lịch hoặc âm lịch), giới tính, năm xem.
 - Vẽ lá số 12 cung, an chính tinh, phụ tinh, tứ hóa, đại hạn, tiểu hạn, lưu niên.
-- Bấm vào từng cung để đọc luận giải dễ hiểu và nguyên văn sách (bản dịch máy) để đối chiếu.
+- Bấm vào từng cung để đọc luận giải dễ hiểu, luận giải tổng hợp (bộ sao, vòng Trường Sinh, lưu tứ hóa, lời khuyên) và nguyên văn sách để đối chiếu.
+- Bài luận giải tổng hợp tự động trên trang Tổng quan: tính cách, công việc tiền bạc, tình cảm, sức khỏe, vận hạn, lời khuyên.
 - Trang tổng quan: Mệnh, Cục, Thân, cách cục, vận hạn năm xem.
 - Tra cứu toàn văn sách.
 
@@ -35,6 +36,7 @@ Hoặc bật **GitHub Pages** (Settings → Pages → Deploy from branch `main`,
 | `index.html` | Giao diện và luận giải |
 | `engine.js` | Lịch âm, an sao |
 | `plain.js` | Lời giải dễ hiểu cho từng sao, từng cung |
+| `extra.js` | Luận giải tổng hợp: bộ chính tinh, bộ phụ tinh, Trường Sinh, ngũ hành, đại hạn, lưu hóa, lời khuyên |
 | `data/*.json` | Nội dung sách đã tách theo sao và cung |
 | `parse.py` | Script tách sách thành `data/*.json` (cần file sách gốc dạng .txt, không kèm trong repo) |
 
