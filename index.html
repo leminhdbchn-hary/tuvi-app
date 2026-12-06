@@ -1,0 +1,564 @@
+<meta charset="utf-8">
+<title>Lá số Tử Vi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a careful study tool for one person's own chart
+   IDEA the hand-drawn lá số on red lacquer paper a thầy tử vi lays out on the table
+   PICTURE the 12-cung chart itself, large, with tam phương tứ chính drawn from the chosen cung
+   COLOUR white paper, ink black, lacquer red leading, gold for vận hạn, jade/ink for cát/sát
+   TYPE Be Vietnam Pro 800 for titles, 400–600 for text
+   LAYOUT laptop: chart left 58%, reading right (sticky); phone: form, chart (scrolls sideways), reading */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141011);--paper:light-dark(#fbf7f2,#1d1718);--ink:light-dark(#1d1716,#f3ece6);--mute:light-dark(#6d625d,#b3a7a0);
+--red:light-dark(#a3141c,#ef5a5f);--redbg:light-dark(#a3141c,#5c1015);--gold:light-dark(#a8761c,#e0b45a);--jade:light-dark(#11734f,#5cc79b);
+--line:light-dark(#e3d6cc,#3a2f2f);--hl:light-dark(#fff1c9,#3b3017);--kyb:light-dark(#2b2b2b,#d7d0cb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--redbg);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:18px}
+.hwrap{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{margin:6px 0 0;opacity:.85;font-size:15px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 16px;font:600 15px/1 inherit;cursor:pointer;min-height:40px}
+nav button[aria-selected=true]{background:#fff;color:#a3141c;border-color:#fff}
+form{max-width:1320px;margin:18px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 12px;align-items:end;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:rgba(255,255,255,.9)}
+input,select{font:16px/1.2 inherit;padding:9px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:#fff;color:#1d1716;width:100%}
+.seg{display:flex;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.5)}
+.seg button{flex:1;background:transparent;color:#fff;border:0;padding:9px 8px;font:600 15px/1.2 inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#a3141c}
+.go{background:var(--gold);color:#1d1100;border:0;border-radius:8px;padding:11px 14px;font:800 16px/1.2 inherit;cursor:pointer}
+.chk{flex-direction:row;align-items:center;gap:6px}.chk input{width:18px;height:18px}
+main{max-width:1320px;margin:0 auto;padding-block:22px 48px}
+.view[hidden],form[hidden],[hidden]{display:none!important}
+.lay{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:980px){.lay{grid-template-columns:minmax(0,1fr)}}
+.chartwrap{overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;touch-action:pan-x pan-y}
+.zbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:14px}
+.zbar button{min-width:40px;height:36px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:700 18px/1 inherit;cursor:pointer}
+.zbar button.t{font-size:14px;padding:0 10px}
+.zbar button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+#zv{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.zh{color:var(--mute);font-size:13px}
+.chart{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(150px,auto));border:2px solid var(--red);background:var(--bg);width:max(100%,640px)}
+.cell{border:1px solid var(--line);padding:6px 7px 5px;display:flex;flex-direction:column;cursor:pointer;position:relative;font-size:13px;line-height:1.35;background:var(--bg);transition:background .15s}
+.cell:hover{background:var(--paper)}
+.cell.sel{background:var(--hl)}
+.cell.dh{box-shadow:inset 0 0 0 2px var(--gold)}
+.ctop{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.cname{text-align:center;font-weight:800;font-size:14px;margin:2px 0 3px;letter-spacing:.01em}
+.cname.m{color:var(--red)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:0 5px;border-radius:4px;background:var(--red);color:#fff;margin-left:4px;vertical-align:1px}
+.tag.g{background:var(--gold);color:#1d1100}
+.chinh{text-align:center;font-weight:800;font-size:14.5px;line-height:1.3}
+.chinh .H{opacity:.62;font-weight:700}
+.dac{font-size:11.5px;font-weight:600;color:var(--mute)}
+.hoa{display:inline-block;font-size:11.5px;font-weight:800;border-radius:3px;padding:0 3px;margin-left:2px;color:#fff}
+.hoa.L{background:#11734f}.hoa.Q{background:#7a3db8}.hoa.K{background:#1f5fae}.hoa.J{background:var(--kyb);color:var(--bg)}
+.hoa.lu{background:transparent;border:1px solid currentColor;color:var(--gold)}
+.phu{display:flex;flex-wrap:wrap;gap:1px 8px;margin-top:4px;font-size:12.5px;line-height:1.35;flex:1;align-content:flex-start}
+.phu span.s{white-space:nowrap}
+.phu .good{color:var(--jade)}.phu .bad{color:var(--mute)}
+.cbot{display:flex;justify-content:space-between;gap:4px;font-size:12px;color:var(--mute);border-top:1px dashed var(--line);padding-top:3px;margin-top:4px}
+.vong{font-size:11.5px;font-weight:800;color:#fff;background:#4a4442;border-radius:3px;padding:0 4px}
+.center{grid-area:2/2/4/4;border:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px;background:color-mix(in srgb,var(--paper) 82%,transparent);font-size:14px;position:relative;z-index:2;pointer-events:none}
+.center dd,.center dt,.center h2{text-shadow:0 0 3px var(--paper),0 0 6px var(--paper)}
+.center h2{margin:0 0 4px;font-size:22px;line-height:1.15;color:var(--red);letter-spacing:-.01em}
+.center dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}
+.center dt{color:var(--mute)}.center dd{margin:0;font-weight:600}
+svg.tp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+.panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+@media(max-width:980px){.panel{position:static;max-height:none}}
+.ptabs{display:flex;gap:4px;padding:10px 10px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3;flex-wrap:wrap}
+.ptabs button{border:0;background:transparent;padding:9px 12px;font:700 15px/1.2 inherit;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent}
+.ptabs button[aria-selected=true]{color:var(--red);border-color:var(--red)}
+.pbody{padding:16px 18px 24px}
+.pbody h3{font-size:24px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+.pbody h4{font-size:17px;margin:20px 0 6px;color:var(--red)}
+.pbody p{margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13.5px;background:var(--paper)}
+.hit{background:var(--hl);border-left:3px solid var(--gold);padding:8px 10px;border-radius:0 8px 8px 0}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:700;font-size:15px}
+details>div{padding-top:8px}
+.src{font-size:13px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.cc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.cc b{display:block}.cc .ph{font-style:italic;color:var(--mute);font-size:14.5px}
+.cc.good{border-left:4px solid var(--jade)}.cc.bad{border-left:4px solid var(--red)}.cc.mid{border-left:4px solid var(--gold)}
+.qrow{display:grid;grid-template-columns:110px 1fr;gap:10px;border-top:1px solid var(--line);padding:10px 0}
+.qrow button{all:unset;cursor:pointer;font-weight:800;color:var(--red)}
+.qrow .s{font-size:14.5px}
+@media(max-width:600px){.qrow{grid-template-columns:1fr;gap:2px}}
+.lib{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px}
+@media(max-width:820px){.lib{grid-template-columns:minmax(0,1fr)}}
+.toc button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:9px 4px;font:500 14.5px/1.35 inherit;color:var(--ink);cursor:pointer}
+.toc button[aria-current=true]{color:var(--red);font-weight:800}
+.searchbar{display:flex;gap:8px;margin-bottom:14px}
+.searchbar input{border-color:var(--line);background:var(--bg);color:var(--ink)}
+.searchbar button,.more{background:var(--red);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:700 15px/1.2 inherit;cursor:pointer;white-space:nowrap}
+.res{border-top:1px solid var(--line);padding:10px 0}
+.res .ct{font-size:13px;color:var(--mute)}
+mark{background:var(--hl);color:inherit;padding:0 1px}
+.reader p{max-width:72ch}
+.plain p{margin:0 0 10px}
+.plain .lead{font-size:15px;color:var(--mute)}
+details.book>summary{color:var(--red)}
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.book{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--paper)}
+.book h4{margin:0 0 2px;font-size:17px;color:var(--red)}
+.book .by{font-size:14px;color:var(--mute);margin-bottom:6px}
+.prose{max-width:860px}
+.prose h2{font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:28px 0 10px}
+.prose li{margin-bottom:6px}
+.loading{color:var(--mute);font-size:14px}
+a{color:var(--red)}
+</style>
+
+<header class="band">
+  <div class="hwrap">
+    <div>
+      <h1>Lá số Tử Vi</h1>
+      <p class="sub">Lập lá số theo trường phái Việt Nam, luận giải trích từ <i>Tử Vi Đẩu Số Tinh Thành</i> (Đại Đức Sơn Nhân).</p>
+    </div>
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-v="laso">Lá số</button>
+      <button role="tab" aria-selected="false" data-v="sach">Tra cứu sách</button>
+      <button role="tab" aria-selected="false" data-v="nguon">Sách hay &amp; quy tắc</button>
+    </nav>
+  </div>
+  <form id="f" autocomplete="off">
+    <label>Họ tên<input id="ten" placeholder="Không bắt buộc"></label>
+    <label>Giới tính<div class="seg" id="gt"><button type="button" data-g="nam" aria-pressed="true">Nam</button><button type="button" data-g="nu" aria-pressed="false">Nữ</button></div></label>
+    <label>Loại lịch<div class="seg" id="lich"><button type="button" data-l="duong" aria-pressed="true">Dương</button><button type="button" data-l="am" aria-pressed="false">Âm</button></div></label>
+    <label>Ngày<input id="d" type="number" min="1" max="31" value="15" inputmode="numeric"></label>
+    <label>Tháng<input id="m" type="number" min="1" max="12" value="8" inputmode="numeric"></label>
+    <label>Năm<input id="y" type="number" min="1900" max="2100" value="1990" inputmode="numeric"></label>
+    <label>Giờ sinh<select id="h"></select></label>
+    <label>Phút<input id="mi" type="number" min="0" max="59" value="30" inputmode="numeric"></label>
+    <label>Năm xem hạn<input id="vy" type="number" min="1900" max="2200" inputmode="numeric"></label>
+    <label class="chk" id="leapl" hidden><input id="leap" type="checkbox">Tháng nhuận</label>
+    <button class="go" type="submit">Lập lá số</button>
+  </form>
+</header>
+
+<main class="band">
+  <section class="view" id="v-laso">
+    <div class="lay">
+      <div>
+        <div class="zbar" role="group" aria-label="Thu phóng lá số"><button id="zout" aria-label="Thu nhỏ">−</button><span id="zv">100%</span><button id="zin" aria-label="Phóng to">+</button><button id="z100" class="t">100%</button><button id="zfit" class="t" aria-pressed="true">Vừa màn hình</button><span class="zh">Chụm hai ngón tay hoặc Ctrl + cuộn chuột để thu phóng</span></div>
+        <div class="chartwrap"><div class="chart" id="chart"></div></div>
+        <div class="legend">
+          <span><span class="hoa L">Lộc</span><span class="hoa Q">Quyền</span><span class="hoa K">Khoa</span><span class="hoa J">Kỵ</span> tứ hóa năm sinh</span>
+          <span><span class="hoa lu">L.Lộc</span> lưu tứ hóa năm xem</span>
+          <span>M miếu · V vượng · Đ đắc · B bình · H hãm</span>
+          <span><span class="tag g">ĐH</span> đại hạn hiện tại · <span class="tag">TH</span> tiểu hạn</span>
+          <span style="color:var(--jade)">Xanh: cát tinh</span><span>Xám: sát/hung tinh</span>
+        </div>
+        <p class="note">Bấm vào một cung để xem luận giải. Đường đỏ nối tam phương tứ chính của cung đang chọn.</p>
+      </div>
+      <aside class="panel">
+        <div class="ptabs" role="tablist"><button data-p="tong" aria-selected="true">Tổng quan</button><button data-p="cung" aria-selected="false">Cung đang chọn</button></div>
+        <div class="pbody" id="pbody"><p class="loading">Đang tải nội dung sách…</p></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-sach" hidden>
+    <div class="lib">
+      <div>
+        <div class="searchbar"><input id="q" placeholder="Tìm trong sách, ví dụ: thiên đồng thái âm"><button id="qs">Tìm</button></div>
+        <div class="toc" id="toc"><p class="loading">Đang tải toàn văn…</p></div>
+      </div>
+      <div class="reader" id="reader"></div>
+    </div>
+  </section>
+
+  <section class="view prose" id="v-nguon" hidden></section>
+</main>
+
+<script src="engine.js" charset="utf-8"></script>
+<script src="plain.js" charset="utf-8"></script>
+<script>
+{
+const T = window.TuVi, CHI = T.CHI, CAN = T.CAN;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = T.md;
+const POS = {5:[1,1],6:[1,2],7:[1,3],8:[1,4],4:[2,1],9:[2,4],3:[3,1],10:[3,4],2:[4,1],1:[4,2],0:[4,3],11:[4,4]};
+const PKEY = {'Phụ Mẫu':'phumau','Phúc Đức':'phucduc','Điền Trạch':'dientrach','Quan Lộc':'quanloc','Nô Bộc':'nobboc','Thiên Di':'thiendi','Tật Ách':'tatach','Tài Bạch':'taibach','Tử Tức':'tutuc','Phu Thê':'phuthe','Huynh Đệ':'huynhde'};
+const DACW = {M:'miếu',V:'vượng','Đ':'đắc',B:'bình',H:'hãm'};
+const HCLS = {'Hóa Lộc':'L','Hóa Quyền':'Q','Hóa Khoa':'K','Hóa Kỵ':'J'};
+const HSH = {'Hóa Lộc':'Lộc','Hóa Quyền':'Quyền','Hóa Khoa':'Khoa','Hóa Kỵ':'Kỵ'};
+const GIO = ['Tý (23–1h)','Sửu (1–3h)','Dần (3–5h)','Mão (5–7h)','Thìn (7–9h)','Tỵ (9–11h)','Ngọ (11–13h)','Mùi (13–15h)','Thân (15–17h)','Dậu (17–19h)','Tuất (19–21h)','Hợi (21–23h)'];
+let DB = {menh:null,cung:null,lib:null}, C = null, sel = null, ptab = 'tong';
+const state = {gender:'nam', lich:'duong'};
+
+// ---------- form ----------
+$('#h').innerHTML = Array.from({length:24},(_,i)=>`<option value="${i}">${String(i).padStart(2,'0')} giờ · ${CHI[T.hourIndex(i)]}</option>`).join('');
+$('#h').value = 10;
+$('#vy').value = new Date().getFullYear();
+try { const s = JSON.parse(localStorage.getItem('tuvi-last')||'null'); if (s) { for (const k of ['ten','d','m','y','h','mi']) if (s[k]!=null) $('#'+k).value = s[k]; state.gender=s.gender||'nam'; state.lich=s.lich||'duong'; $('#leap').checked=!!s.leap; } } catch(e){}
+function syncSeg(){
+  document.querySelectorAll('#gt button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.g===state.gender));
+  document.querySelectorAll('#lich button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.l===state.lich));
+  $('#leapl').hidden = state.lich!=='am';
+}
+$('#gt').onclick = e => { const b=e.target.closest('button'); if(b){state.gender=b.dataset.g; syncSeg();} };
+$('#lich').onclick = e => { const b=e.target.closest('button'); if(b){state.lich=b.dataset.l; syncSeg();} };
+syncSeg();
+$('#f').addEventListener('submit', e => { e.preventDefault(); build(); });
+
+function build(){
+  const d=+$('#d').value, m=+$('#m').value, y=+$('#y').value, hr=+$('#h').value, vy=+$('#vy').value||new Date().getFullYear();
+  let lun, sol;
+  if (state.lich==='duong') {
+    let jd = T.jdFromDate(d,m,y);
+    if (hr===23) jd += 1; // giờ Tý muộn tính sang ngày hôm sau
+    const [dd,mm,yy] = T.jdToDate(jd);
+    lun = T.solar2lunar(dd,mm,yy); sol=[d,m,y];
+  } else {
+    sol = T.lunar2solar(d,m,y,$('#leap').checked?1:0);
+    if (!sol) { $('#pbody').innerHTML = '<p class="hit">Năm này không có tháng nhuận đó. Hãy bỏ chọn “Tháng nhuận” hoặc kiểm tra lại.</p>'; return; }
+    lun = {d,m,y,leap:$('#leap').checked?1:0};
+  }
+  try { localStorage.setItem('tuvi-last', JSON.stringify({ten:$('#ten').value,d,m,y,h:hr,mi:$('#mi').value,gender:state.gender,lich:state.lich,leap:$('#leap').checked})); } catch(e){}
+  C = T.lapLaSo({gender:state.gender, ld:lun.d, lm:lun.m, ly:lun.y, leap:lun.leap, hour:T.hourIndex(hr), viewYear:vy});
+  C.sol = sol; C.lun = lun; C.ten = $('#ten').value.trim(); C.hr = hr; C.mi = $('#mi').value;
+  sel = C.menh; drawChart(); showPanel(); applyZoom(zoom, zoomFit);
+}
+
+// ---------- chart ----------
+function cellHTML(p){
+  const isM = p.b===C.menh, L=C.luu;
+  const tags = (p.than?'<span class="tag">Thân</span>':'') ;
+  const chinh = p.chinh.length ? p.chinh.map(s=>`<div class="${p.dac[s]==='H'?'H':''}">${esc(s)} <span class="dac">${p.dac[s]}</span>${p.hoa[s]?`<span class="hoa ${HCLS[p.hoa[s]]}">${HSH[p.hoa[s]]}</span>`:''}${p.luuHoa[s]?`<span class="hoa lu">L.${HSH[p.luuHoa[s]]}</span>`:''}</div>`).join('') : '<div class="dac">Vô chính diệu</div>';
+  const phu = p.phu.map(s=>{ const h=p.hoa[s]?`<span class="hoa ${HCLS[p.hoa[s]]}">${HSH[p.hoa[s]]}</span>`:''; const lh=p.luuHoa[s]?`<span class="hoa lu">L.${HSH[p.luuHoa[s]]}</span>`:''; return [T.BAD.has(s), `<span class="s ${T.BAD.has(s)?'bad':'good'}">${esc(s)}${h}${lh}</span>`]; });
+  const good = phu.filter(x=>!x[0]).map(x=>x[1]).join(''), bad = phu.filter(x=>x[0]).map(x=>x[1]).join('');
+  const marks = (p.b===L.daihan?'<span class="tag g">ĐH</span>':'') + (p.b===L.tieuhan?`<span class="tag">TH</span>`:'');
+  return `<div class="ctop"><span>${CAN[p.can]} ${CHI[p.b]}</span>${p.vong.length?`<span class="vong">${[...new Set(p.vong)].join(' · ')}</span>`:''}<span>${p.daihan}</span></div>
+  <div class="cname ${isM?'m':''}">${esc(p.cung.toUpperCase())}${tags}${marks}</div>
+  <div class="chinh">${chinh}</div>
+  <div class="phu">${good}${bad}</div>
+  <div class="cbot"><span>${p.truongsinh}</span><span>${p.bacsi}</span><span>${p.thaitue}</span></div>`;
+}
+function drawChart(){
+  const ch = $('#chart');
+  const cells = C.P.map(p=>{ const [r,c]=POS[p.b]; return `<div class="cell ${p.b===sel?'sel':''} ${p.b===C.luu.daihan?'dh':''}" data-b="${p.b}" style="grid-area:${r}/${c}" role="button" tabindex="0" aria-label="Cung ${esc(p.cung)} tại ${CHI[p.b]}">${cellHTML(p)}</div>`; }).join('');
+  const L=C.lun, s=C.sol, age=C.luu.age;
+  const qh = {duocsinh:'Cục sinh Mệnh (tốt)', sinhra:'Mệnh sinh Cục (hao tổn)', dong:'Mệnh Cục đồng hành (bình hòa)', khac:'Mệnh khắc Cục (vất vả, tự chủ)', bikhac:'Cục khắc Mệnh (bất lợi)'}[T.quanHe(C.banMenhH, C.cucH)];
+  const center = `<div class="center"><h2>${esc(C.ten||'Lá số tử vi')}</h2><dl>
+    <dt>Dương lịch</dt><dd>${s[0]}/${s[1]}/${s[2]} · ${String(C.hr).padStart(2,'0')}:${String(C.mi||0).padStart(2,'0')}</dd>
+    <dt>Âm lịch</dt><dd>${L.d}/${L.m}${L.leap?' (nhuận)':''} năm ${CAN[C.ys]} ${CHI[C.yb]} · giờ ${CHI[C.inp.hour]}</dd>
+    <dt>Âm dương</dt><dd>${C.yang?'Dương':'Âm'} ${C.male?'Nam':'Nữ'} · ${C.yang===(C.menh%2===0)?'âm dương thuận lý':'âm dương nghịch lý'}</dd>
+    <dt>Bản mệnh</dt><dd>${C.banMenh}</dd>
+    <dt>Cục</dt><dd>${C.cucName} · ${qh}</dd>
+    <dt>Mệnh chủ</dt><dd>${C.menhChu} · Thân chủ ${C.thanChu}</dd>
+    <dt>Năm xem</dt><dd>${C.luu.year} ${CAN[C.luu.can]} ${CHI[C.luu.chi]} · ${age} tuổi âm</dd></dl></div>`;
+  ch.innerHTML = cells + center + '<svg class="tp" id="tp"></svg>';
+  requestAnimationFrame(drawLines);
+}
+function drawLines(){
+  const svg = $('#tp'); if (!svg || sel==null) return;
+  const ch = $('#chart'), W = ch.clientWidth, H = ch.clientHeight;
+  const rim = (b) => { // điểm mép trong của cung hướng về tâm (toạ độ bố cục, không bị ảnh hưởng bởi thu phóng)
+    const c = ch.querySelector(`.cell[data-b="${b}"]`); const cx=W/2, cy=H/2;
+    const x=c.offsetLeft+c.offsetWidth/2, y=c.offsetTop+c.offsetHeight/2; const dx=cx-x, dy=cy-y;
+    const t=Math.min(Math.abs((c.offsetWidth/2)/(dx||1e-9)), Math.abs((c.offsetHeight/2)/(dy||1e-9)));
+    return [x+dx*t, y+dy*t];
+  };
+  const a = rim(sel), pts = [md(sel+4), md(sel-4), md(sel+6)].map(rim);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `<g stroke="var(--red)" stroke-width="1.6" fill="none" opacity=".75">
+    <polygon points="${[a,pts[0],pts[1]].map(p=>p.join(',')).join(' ')}"/>
+    <line x1="${a[0]}" y1="${a[1]}" x2="${pts[2][0]}" y2="${pts[2][1]}" stroke-dasharray="5 4"/></g>
+    ${[a,...pts].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--red)"/>`).join('')}`;
+}
+// ---------- thu phóng lá số ----------
+let zoom = 1, zoomFit = true;
+const BASEW = 640;
+function fitZoom(){ const w = $('.chartwrap').clientWidth; return Math.min(1, Math.max(.45, w / BASEW)); }
+function applyZoom(z, fit){
+  zoomFit = !!fit; zoom = Math.min(2.5, Math.max(.45, fit ? fitZoom() : z));
+  $('#chart').style.zoom = zoom; $('#zv').textContent = Math.round(zoom*100)+'%';
+  $('#zfit').setAttribute('aria-pressed', zoomFit);
+}
+$('#zin').onclick = () => applyZoom(zoom*1.2);
+$('#zout').onclick = () => applyZoom(zoom/1.2);
+$('#zfit').onclick = () => applyZoom(0, true);
+$('#z100').onclick = () => applyZoom(1);
+new ResizeObserver(()=>{ if (zoomFit) applyZoom(0, true); }).observe($('.chartwrap'));
+{ // chụm hai ngón để phóng to/thu nhỏ lá số
+  let d0 = 0, z0 = 1; const el = $('.chartwrap');
+  const dist = t => Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
+  el.addEventListener('touchstart', e => { if (e.touches.length===2) { d0 = dist(e.touches); z0 = zoom; } }, {passive:true});
+  el.addEventListener('touchmove', e => { if (e.touches.length===2 && d0) { e.preventDefault(); applyZoom(z0 * dist(e.touches)/d0); } }, {passive:false});
+  el.addEventListener('touchend', e => { if (e.touches.length<2) d0 = 0; }, {passive:true});
+  el.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); applyZoom(zoom * (e.deltaY<0?1.1:1/1.1)); } }, {passive:false});
+}
+const ro = new ResizeObserver(()=>drawLines()); ro.observe($('#chart'));
+$('#chart').addEventListener('click', e => { const c=e.target.closest('.cell'); if(!c) return; pick(+c.dataset.b); });
+$('#chart').addEventListener('keydown', e => { const c=e.target.closest('.cell'); if(c && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); pick(+c.dataset.b);} });
+function pick(b){ sel=b; document.querySelectorAll('.cell').forEach(c=>c.classList.toggle('sel', +c.dataset.b===b)); drawLines(); setPtab('cung'); if (innerWidth<=980) $('.panel').scrollIntoView({behavior:'smooth',block:'start'}); }
+
+// ---------- branch matching in book paragraphs ----------
+const BRT = {'tý':0,'tí':0,'sửu':1,'dần':2,'mão':3,'mẹo':3,'thìn':4,'tị':5,'tỵ':5,'ngọ':6,'mùi':7,'dậu':9,'tuất':10,'hợi':11};
+const AMB = {'thần':4,'vị':7,'thân':8,'thú':10};
+function branchesIn(p){
+  const head = p.split(/,(?=\S)/)[0].slice(0,42).toLowerCase();
+  const tk = head.split(/[^a-zà-ỹđ]+/).filter(Boolean), out=new Set();
+  tk.forEach((t,i)=>{
+    if (t in BRT) out.add(BRT[t]);
+    else if (t in AMB) { const nb=[tk[i-1],tk[i+1]]; if (nb.some(x=>x in BRT||x==='cung')) out.add(AMB[t]); }
+    else if (t==='tử' && tk[i+1]==='cung') out.add(0);
+  });
+  return [...out];
+}
+const para = (t, hit) => `<p class="${hit?'hit':''}">${esc(t)}</p>`;
+const groupText = (s) => { const g = T.GROUP[s]; const x = g && DB.menh && DB.menh['g'+g]; return x ? x : null; };
+
+// ---------- panel ----------
+function setPtab(t){ ptab=t; document.querySelectorAll('.ptabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.p===t)); showPanel(); }
+document.querySelector('.ptabs').onclick = e => { const b=e.target.closest('button'); if(b) setPtab(b.dataset.p); };
+function showPanel(){
+  if (!C) return;
+  const pb = $('#pbody');
+  if (!DB.menh || !DB.cung) { pb.innerHTML = '<p class="loading">Đang tải nội dung sách…</p>'; return; }
+  pb.innerHTML = ptab==='tong' ? tongQuan() : cungView(sel);
+  pb.scrollTop = 0; $('.panel').scrollTop = 0;
+  pb.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>pick(+b.dataset.go));
+  pb.querySelectorAll('details[data-g]').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open && !d.dataset.done){ const x=DB.menh['g'+d.dataset.g]; d.querySelector('div').innerHTML = x.p.map(t=>para(t)).join('') + `<p class="src">Nguồn: Tinh Thành, Chương 8 · ${esc(x.title)}</p>`; d.dataset.done=1; } }));
+}
+const at = b => C.P[md(b)];
+function starReading(star, p){
+  const key = T.MAINKEY[star], b = p.b;
+  let html = '';
+  if (p.b===C.menh) {
+    const S = DB.menh[key]; if (!S) return '';
+    const blocks = S.blocks.filter(x=>x.b.includes(b));
+    html += `<h4>${esc(star)} thủ Mệnh tại ${CHI[b]} · ${DACW[p.dac[star]]}</h4>`;
+    html += blocks.length ? blocks.map(x=>x.p.map((t,i)=>para(t,i===0)).join('')).join('') : '<p class="note">Sách không có đoạn riêng cho vị trí này; xem các phần chung bên dưới.</p>';
+    html += S.sections.filter(s=>s.p.length && s.p.join('').length>40).map((s,i)=>{
+      const t = s.t || (i===0?'Tổng luận':'Luận thêm'); const open = /tính chất|tính tình/i.test(t) || (!C.male && /nữ/i.test(s.p[0].slice(0,20)));
+      return `<details ${open?'open':''}><summary>${esc(star)}: ${esc(t.charAt(0).toUpperCase()+t.slice(1))}</summary><div>${s.p.map(x=>para(x)).join('')}</div></details>`; }).join('');
+    html += `<p class="src">Nguồn: Tinh Thành, Chương 8 · ${esc(S.title)}</p>`;
+  } else {
+    const ck = PKEY[p.cung], ps = (DB.cung[ck]||{stars:{}}).stars[key] || [];
+    const hits = ps.filter(t=>branchesIn(t).includes(b));
+    html += `<h4>${esc(star)} tại cung ${esc(p.cung)} (${CHI[b]}) · ${DACW[p.dac[star]]}</h4>`;
+    const first = ps.filter(t=>!branchesIn(t).length).slice(0,2);
+    html += first.map(t=>para(t)).join('');
+    html += hits.length ? hits.map(t=>para(t,true)).join('') : '';
+    const rest = ps.filter(t=>!hits.includes(t) && !first.includes(t));
+    if (rest.length) html += `<details><summary>Toàn bộ đoạn luận ${esc(star)} ở cung ${esc(p.cung)} (${rest.length} đoạn nữa)</summary><div>${rest.map(t=>para(t)).join('')}</div></details>`;
+    html += `<p class="src">Nguồn: Tinh Thành, Chương 9 · cung ${esc(p.cung)} · ${esc(star)}</p>`;
+  }
+  return html;
+}
+function cungView(b){
+  const p = at(b), opp = at(b+6);
+  const range = `${p.daihan}–${p.daihan+9} tuổi`;
+  let h = `<h3>Cung ${esc(p.cung)}${p.than?' · Thân cư':''}</h3>
+  <div class="chips"><span class="chip">${CAN[p.can]} ${CHI[p.b]}</span><span class="chip">Đại hạn ${range}</span><span class="chip">${p.truongsinh}</span>
+  ${p.b===C.luu.tieuhan?`<span class="chip">Tiểu hạn năm ${C.luu.year}</span>`:''}${p.b===C.luu.daihan?'<span class="chip">Đại hạn đang chạy</span>':''}
+  ${p.vong.length?`<span class="chip">${[...new Set(p.vong)].join(', ')}</span>`:''}</div>
+  <p class="note">Tam phương tứ chính: <button class="chip" data-go="${md(b+4)}">${esc(at(b+4).cung)}</button> <button class="chip" data-go="${md(b-4)}">${esc(at(b-4).cung)}</button> và xung chiếu <button class="chip" data-go="${md(b+6)}">${esc(opp.cung)}</button></p>`;
+  h += plainSection(p) + `<details class="book"><summary>Nguyên văn sách (bản dịch máy, để đối chiếu)</summary><div>`;
+  if (p.cung!=='Mệnh' && DB.cung[PKEY[p.cung]]) h += `<details><summary>Ý nghĩa cung ${esc(p.cung)} theo sách</summary><div>${DB.cung[PKEY[p.cung]].intro.map(t=>para(t)).join('')}</div></details>`;
+  if (p.chinh.length) h += p.chinh.map(s=>starReading(s,p)).join('');
+  else {
+    h += `<h4>Vô chính diệu</h4><p>Cung không có chính tinh, mượn chính tinh cung xung chiếu ${esc(opp.cung)} (${opp.chinh.join(', ')||'cũng vô chính diệu'}) để luận, sức lực yếu hơn.</p>`;
+    if (p.b===C.menh) h += DB.menh.vochinhdieu.sections.flatMap(s=>s.p).slice(0,12).map(t=>para(t,branchesIn(t).includes(b))).join('');
+    else { const v=(DB.cung[PKEY[p.cung]]||{stars:{}}).stars.vochinhdieu; if (v) h += `<details open><summary>Sách luận khi cung ${esc(p.cung)} vô chính tinh</summary><div>${v.slice(0,10).map(t=>para(t)).join('')}</div></details>`; }
+    if (opp.chinh.length && p.b!==C.menh) { const ck=PKEY[p.cung]; opp.chinh.forEach(s=>{ const ps=(DB.cung[ck]||{stars:{}}).stars[T.MAINKEY[s]]||[]; const hits=ps.filter(t=>branchesIn(t).includes(opp.b)); h+=`<details><summary>Mượn ${esc(s)} (từ ${CHI[opp.b]})</summary><div>${(hits.length?hits:ps.slice(0,3)).map(t=>para(t)).join('')}</div></details>`; }); }
+  }
+  const hoas = [...Object.entries(p.hoa)].map(([s,h])=>`${h} (${s})`);
+  const minors = [...p.phu, ...new Set(p.vong)].filter(s=>T.GROUP[s]);
+  h += `<h4>Phụ tinh trong cung</h4><p class="note">${p.phu.map(esc).join(', ')||'Không có'}${hoas.length?' · '+hoas.join(', '):''}</p>`;
+  const seen = new Set();
+  minors.concat(Object.values(p.hoa)).forEach(s=>{ const g=T.GROUP[s]; if (!g||seen.has(g)) return; seen.add(g); const x=DB.menh['g'+g]; if(!x) return; h+=`<details data-g="${g}"><summary>${esc(x.title.replace(/^\d[\d ]*,\s*/,''))}</summary><div></div></details>`; });
+  h += '</div></details>';
+  return h;
+}
+
+// ---------- lời thường ----------
+const PL = window.PLAIN;
+const DACT = {M:'Sao đang ở thế miếu (rất sáng) nên những điểm tốt phát huy mạnh.',V:'Sao đang ở thế vượng (sáng) nên điểm tốt phát huy rõ.','Đ':'Sao ở thế đắc địa, tốt ở mức khá.',B:'Sao ở mức bình hòa, tốt xấu vừa phải.',H:'Sao ở thế hãm nên điểm tốt yếu đi, điểm hạn chế dễ lộ ra; cần sao tốt khác hỗ trợ.'};
+const HOAT = {'Hóa Lộc':'được Hóa Lộc nên thêm thuận lợi, có lộc','Hóa Quyền':'được Hóa Quyền nên mạnh mẽ, có tiếng nói hơn','Hóa Khoa':'được Hóa Khoa nên có danh tiếng, gặp khó có người gỡ','Hóa Kỵ':'bị Hóa Kỵ nên dễ vướng mắc, lo nghĩ, cần nhẫn nại'};
+function starLine(s, cung){
+  const S = PL.STAR[s], c = PL.CUNG[cung]; if (!S||!c) return '';
+  return c.f==='nguoi' ? `${c.w} ${S.nguoi}` : c.f==='ban' ? `${c.w}: ${S.ban.charAt(0).toLowerCase()+S.ban.slice(1)}` : S[c.f];
+}
+function plainSection(p){
+  const c = PL.CUNG[p.cung], opp = at(p.b+6);
+  let h = `<div class="plain"><h4>Luận giải dễ hiểu</h4><p class="lead">${esc(c.y)}</p>`;
+  let stars = p.chinh, borrowed = false;
+  if (!stars.length) { borrowed = true; stars = opp.chinh; h += `<p>Cung này không có chính tinh, nên tính chất mượn từ cung đối diện (${esc(opp.cung)}) và chịu ảnh hưởng nhiều của các phụ tinh. Mọi điều dưới đây đều ở mức nhẹ hơn.</p>`; }
+  stars.forEach(s=>{
+    const dac = borrowed ? opp.dac[s] : p.dac[s], hoa = (borrowed?opp.hoa:p.hoa)[s];
+    h += `<p><b>${esc(s)}</b> (${esc(PL.STAR[s].ban.split(',')[0].toLowerCase())}). ${esc(starLine(s,p.cung))} ${esc(DACT[dac]||'')}${hoa?' Sao này '+esc(HOAT[hoa])+'.':''}</p>`;
+  });
+  if (p.chinh.length===2) h += `<p>Hai chính tinh cùng cung nên tính chất hòa lẫn: sao nào sáng hơn sẽ nổi trội hơn.</p>`;
+  const g = [], bd = [];
+  p.phu.forEach(s=>{ if (!PL.PHU[s]) return; (T.BAD.has(s)?bd:g).push(s); });
+  const desc = arr => [...new Set(arr.map(s=>PL.PHU[s]))].join('; ');
+  if (g.length) h += `<p>Sao tốt hỗ trợ: <b>${esc(g.join(', '))}</b>, nghĩa là ${esc(desc(g))}.</p>`;
+  if (bd.length) h += `<p>Sao cần đề phòng: <b>${esc(bd.join(', '))}</b>, nghĩa là ${esc(desc(bd))}.</p>`;
+  const hk = Object.entries(p.hoa).filter(([s])=>!p.chinh.includes(s));
+  if (hk.length) h += `<p>${hk.map(([s,x])=>esc(s)+' '+esc(HOAT[x])).join('; ')}.</p>`;
+  const v = [...new Set(p.vong)];
+  if (v.length) h += `<p>Cung bị ${esc(v.join(' và '))}: ${esc(v.map(x=>PL.PHU[x]).join('; '))}.</p>`;
+  if (p.than) h += `<p>Thân cư ở cung này, nên chuyện của cung ${esc(p.cung)} càng về sau càng quan trọng với bạn.</p>`;
+  if (p.b===C.luu.daihan) h += `<p>Bạn đang đi đại hạn ở cung này (${p.daihan}–${p.daihan+9} tuổi), nên những điều trên đang ảnh hưởng rõ trong 10 năm này.</p>`;
+  if (p.b===C.luu.tieuhan) h += `<p>Năm ${C.luu.year} tiểu hạn rơi vào cung này, chuyện thuộc cung ${esc(p.cung)} sẽ nổi bật trong năm.</p>`;
+  return h + '</div>';
+}
+function plainShort(p){
+  const stars = p.chinh.length ? p.chinh : at(p.b+6).chinh, src = p.chinh.length ? p : at(p.b+6);
+  if (!stars.length) return PL.CUNG[p.cung].y;
+  const s = stars[0], line = starLine(s, p.cung), d = src.dac[s];
+  const tone = 'MV'.includes(d) ? ' Sao sáng nên khá thuận.' : d==='H' ? ' Sao hãm nên cần cố gắng nhiều hơn.' : '';
+  return (p.chinh.length?'':'Vô chính diệu, mượn sao đối diện. ') + line + tone;
+}
+
+// ---------- tổng quan & cách cục ----------
+function tptc(b){ return [b, md(b+4), md(b-4), md(b+6)].map(at); }
+function cachCuc(){
+  const m = at(C.menh), T4 = tptc(C.menh), out=[];
+  const inM = s => m.chinh.includes(s)||m.phu.includes(s);
+  const inT = s => T4.some(p=>p.chinh.includes(s)||p.phu.includes(s));
+  const hoaT = h => T4.some(p=>Object.values(p.hoa).includes(h));
+  const where = s => C.P.find(p=>p.chinh.includes(s)||p.phu.includes(s));
+  const add = (k,name,ph,txt) => out.push({k,name,ph,txt});
+  const cnt = arr => arr.filter(inT).length;
+  if (inM('Tử Vi')&&inM('Thiên Phủ')) add('good','Tử Phủ đồng cung','Tử Phủ đồng cung, chung thân phúc hậu.','Mệnh có hai đế tinh, chủ phúc hậu, có địa vị và của cải; cần Tả Hữu, Xương Khúc hội mới thật hiển đạt.');
+  if (m.chinh.some(s=>['Tử Vi','Thiên Phủ','Vũ Khúc','Thiên Tướng'].includes(s)) && cnt(['Tử Vi','Thiên Phủ','Vũ Khúc','Thiên Tướng'])>=3) add('good','Tử Phủ Vũ Tướng','Tử Phủ Vũ Tướng, quan cao lộc hậu.','Bộ sao quyền lực và tài chính, hợp quản lý, lãnh đạo, kinh doanh lớn.');
+  if (m.chinh.some(s=>['Thiên Cơ','Thái Âm','Thiên Đồng','Thiên Lương'].includes(s)) && cnt(['Thiên Cơ','Thái Âm','Thiên Đồng','Thiên Lương'])>=3) add('mid','Cơ Nguyệt Đồng Lương','Cơ Nguyệt Đồng Lương tác lại nhân.','Người ôn hòa, mưu trí, hợp làm công chức, chuyên viên, nghề ổn định hơn là mạo hiểm.');
+  if (m.chinh.some(s=>['Thất Sát','Phá Quân','Tham Lang'].includes(s))) add('mid','Sát Phá Tham','Sát Phá Tham, đời nhiều biến động.','Tam phương có Sát, Phá, Tham: thích khai phá, dám thay đổi, thăng trầm lớn; gặp cát tinh thì phát mạnh, gặp sát tinh thì dễ phá.');
+  const nd=where('Thái Dương'), nn=where('Thái Âm');
+  if (inT('Thái Dương')&&inT('Thái Âm')) { const dg=nd.dac['Thái Dương'], dn=nn.dac['Thái Âm'];
+    if ('MVĐ'.includes(dg)&&'MVĐ'.includes(dn)) add('good','Nhật Nguyệt tịnh minh','Nhật Nguyệt tịnh minh, tá cửu trùng ư kim điện.','Thái Dương, Thái Âm cùng sáng chiếu Mệnh: thông minh, danh vọng, được người trên nâng đỡ.');
+    if (dg==='H'&&dn==='H') add('bad','Nhật Nguyệt phản bối','Nhật Nguyệt phản bối, lao tâm khổ tứ.','Hai sao sáng đều hãm: vất vả, ít được nhờ cha mẹ; nên làm việc chuyên môn, tránh tranh danh.'); }
+  if (hoaT('Hóa Lộc')&&hoaT('Hóa Quyền')&&hoaT('Hóa Khoa')) add('good','Tam hóa liên châu (Tam kỳ gia hội)','Khoa Quyền Lộc hội, phú quý song toàn.','Đủ Lộc Quyền Khoa ở tam phương tứ chính Mệnh: cách đại cát về danh, quyền và lộc.');
+  if (T4.some(p=>(p.phu.includes('Lộc Tồn')||Object.values(p.hoa).includes('Hóa Lộc'))&&p.phu.includes('Thiên Mã'))) add('good','Lộc Mã giao trì','Lộc Mã giao trì, phát tài viễn quận.','Lộc gặp Mã: kiếm tiền nhờ di chuyển, buôn bán, làm ăn xa.');
+  if (inT('Lộc Tồn')&&hoaT('Hóa Lộc')) add('good','Song Lộc','Song Lộc triều viên, phú quý.','Lộc Tồn và Hóa Lộc cùng hội Mệnh: tài lộc dồi dào.');
+  const nb=[at(C.menh-1),at(C.menh+1)], both=(a,b)=>nb.some(p=>p.phu.includes(a))&&nb.some(p=>p.phu.includes(b))&&!nb.every(p=>p.phu.includes(a));
+  if (both('Tả Phụ','Hữu Bật')) add('good','Tả Hữu giáp Mệnh','Tả Hữu giáp Mệnh, quý nhân phù trì.','Được bạn bè, cấp trên giúp sức.');
+  if (both('Văn Xương','Văn Khúc')) add('good','Xương Khúc giáp Mệnh','Xương Khúc giáp Mệnh, văn chương hiển đạt.','Học hành, thi cử, văn tài thuận lợi.');
+  if ((inM('Thiên Khôi')&&inT('Thiên Việt'))||(inM('Thiên Việt')&&inT('Thiên Khôi'))) add('good','Tọa quý hướng quý','Thiên Khôi Thiên Việt, tọa quý hướng quý.','Hay gặp quý nhân, cơ hội thăng tiến.');
+  if (inM('Lộc Tồn')) add('mid','Lộc Tồn thủ Mệnh, Kình Đà giáp','Lộc Tồn thủ Mệnh, Kình Đà giáp, giữ của mà cô.','Có lộc nhưng tính dè dặt, giữ gìn; lục thân ít trợ lực.');
+  if (both('Địa Không','Địa Kiếp')) add('bad','Không Kiếp giáp Mệnh','Không Kiếp giáp Mệnh, thành bại thất thường.','Dễ hao tán, kế hoạch hay đổ vỡ; nên thận trọng đầu tư.');
+  if (inM('Địa Không')||inM('Địa Kiếp')) add('bad','Không Kiếp thủ Mệnh','Không Kiếp lâm Mệnh, sinh bất phùng thời.','Tư tưởng khác người, đời nhiều phen trắng tay làm lại; hợp nghề sáng tạo, tâm linh, kỹ thuật.');
+  if (inM('Tham Lang')&&(inM('Hỏa Tinh')||inM('Linh Tinh'))) add('good','Hỏa Tham / Linh Tham','Tham Hỏa tương phùng, danh trấn chư bang.','Hoạnh phát: thành công nhanh, bất ngờ (nhất là võ nghiệp, kinh doanh mạo hiểm).');
+  if (inM('Tham Lang')&&inM('Vũ Khúc')) add('mid','Tham Vũ đồng hành','Tham Vũ đồng hành, tiên bần hậu phú.','Trước khó sau giàu; thường phát sau 30 tuổi.');
+  if (inM('Cự Môn')&&[0,6].includes(C.menh)) add('good','Thạch trung ẩn ngọc','Cự Môn Tý Ngọ, thạch trung ẩn ngọc.','Ngọc trong đá: tài năng ẩn, càng về sau càng sáng; kỵ Hóa Kỵ, Kình Đà.');
+  if (inM('Thất Sát')&&[0,2,6,8].includes(C.menh)) add('good', C.menh===2||C.menh===0?'Thất Sát ngưỡng đẩu':'Thất Sát triều đẩu','Thất Sát triều đẩu, tước lộc vinh xương.','Có uy quyền, dám làm việc lớn, hợp quân sự, quản lý.');
+  if (!m.chinh.length && C.menh===7 && where('Thái Dương').b===3 && where('Thái Âm').b===11) add('good','Minh châu xuất hải','Minh châu xuất hải, tài quan song mỹ.','Mệnh Mùi vô chính diệu, Nhật Mão Nguyệt Hợi chiếu: cách rất quý.');
+  if (inM('Kình Dương')&&C.menh===6) add('mid','Mã đầu đới kiếm','Kình Dương cư Ngọ, mã đầu đới kiếm, trấn ngự biên cương.','Uy vũ, quyết đoán; tốt cho võ nghiệp nhưng dễ tai nạn nếu thêm sát.');
+  if (inM('Thái Dương')&&C.menh===3) add('good','Nhật chiếu lôi môn','Nhật chiếu lôi môn, vinh hoa phú quý.','Thái Dương ở Mão thủ Mệnh: sáng sủa, hướng ngoại, danh tiếng.');
+  if (inM('Thái Âm')&&C.menh===11) add('good','Nguyệt lãng thiên môn','Nguyệt lãng thiên môn, tước lộc trùng trùng.','Thái Âm ở Hợi thủ Mệnh: thanh tú, giàu có.');
+  if (inM('Tử Vi')&&(inT('Tả Phụ')||inT('Hữu Bật'))) add('good','Quân thần khánh hội','Tử Vi gặp Tả Hữu, quân thần khánh hội.','Đế tinh có bề tôi phò tá: có năng lực lãnh đạo thực sự.');
+  if (inT('Văn Xương')&&inT('Văn Khúc')) add('good','Văn tinh củng Mệnh','Văn Xương Văn Khúc, học thức hơn người.','Thông minh, giỏi học, có tài văn chương hay chuyên môn.');
+  if (Object.values(m.hoa).includes('Hóa Kỵ')) add('bad','Hóa Kỵ thủ Mệnh','Kỵ thủ Mệnh cung, nhất sinh bất thuận.','Hay vướng thị phi, lo nghĩ; chịu khó bền bỉ thì cũng thành, cần xem sao nào hóa Kỵ.');
+  if (!m.chinh.length) add('mid','Mệnh vô chính diệu','Mệnh vô chính diệu, đắc tam không phú quý khả kỳ.','Tính cách dễ chịu ảnh hưởng hoàn cảnh; nếu gặp Tuần, Triệt, Không thì lại hay.');
+  return out;
+}
+const THANCU = {'Mệnh':'Thân Mệnh đồng cung: tính cách trước sau như một, tự lập, đời người do mình quyết.','Phúc Đức':'Thân cư Phúc Đức: coi trọng đời sống tinh thần, hưởng phúc ông bà, dòng họ.','Quan Lộc':'Thân cư Quan Lộc: cả đời xoay quanh sự nghiệp, lấy công danh làm trọng.','Tài Bạch':'Thân cư Tài Bạch: chú trọng tiền bạc, giỏi xoay xở tài chính.','Thiên Di':'Thân cư Thiên Di: hay di chuyển, ra ngoài mới phát, hợp làm ăn xa.','Phu Thê':'Thân cư Phu Thê: hôn nhân và người phối ngẫu ảnh hưởng lớn đến cuộc đời.'};
+const QH = {duocsinh:'Cục sinh Mệnh: được hoàn cảnh nâng đỡ, làm việc gì cũng có trợ lực. Đây là thế tốt nhất.', sinhra:'Mệnh sinh Cục: phải cho đi, gánh vác nhiều, công sức bỏ ra lớn hơn thu về.', dong:'Mệnh và Cục đồng hành: bình hòa, ổn định.', khac:'Mệnh khắc Cục: tự lực vượt hoàn cảnh, làm chủ được nhưng vất vả.', bikhac:'Cục khắc Mệnh: hoàn cảnh hay gây trở ngại, cần chính tinh tốt hoặc cát tinh cứu giải.'};
+function firstHit(p){
+  if (!p.chinh.length) return 'Vô chính diệu, mượn sao cung đối diện.';
+  const s = p.chinh[0], key = T.MAINKEY[s];
+  let ps;
+  if (p.b===C.menh) { const S=DB.menh[key]; const bl=S&&S.blocks.find(x=>x.b.includes(p.b)); ps = bl?bl.p:[]; }
+  else { const arr=(DB.cung[PKEY[p.cung]]||{stars:{}}).stars[key]||[]; ps = arr.filter(t=>branchesIn(t).includes(p.b)); if(!ps.length) ps=arr; }
+  const t = (ps[0]||''); return t.length>360 ? t.slice(0,360).replace(/\s\S*$/,'')+'…' : t;
+}
+function tongQuan(){
+  const m = at(C.menh), th = at(C.than), L = C.luu, dh = L.daihan!=null?at(L.daihan):null, tih = at(L.tieuhan);
+  let h = `<h3>Tổng quan lá số</h3>
+  <div class="chips"><span class="chip">Mệnh tại ${CHI[C.menh]}: ${esc(m.chinh.join(', ')||'vô chính diệu')}</span><span class="chip">${C.cucName}</span><span class="chip">Bản mệnh ${C.banMenh}</span></div>
+  <h4>Mệnh, Cục, Thân</h4>
+  <p>${QH[T.quanHe(C.banMenhH,C.cucH)]} (Bản mệnh ${C.banMenhH}, ${C.cucName}).</p>
+  <p>${C.yang===(C.menh%2===0)?'Âm dương thuận lý: tuổi '+(C.yang?'dương':'âm')+' có Mệnh ở cung '+(C.yang?'dương':'âm')+', mọi việc thuận hơn.':'Âm dương nghịch lý: tuổi '+(C.yang?'dương':'âm')+' mà Mệnh ở cung '+(C.yang?'âm':'dương')+', thường phải cố gắng nhiều hơn.'}</p>
+  <p>${THANCU[th.cung]||''} Mệnh chủ ${C.menhChu}, Thân chủ ${C.thanChu}.</p>`;
+  const cc = cachCuc();
+  h += `<h4>Cách cục nhận ra (${cc.length})</h4>` + (cc.length ? cc.map(c=>`<div class="cc ${c.k}"><b>${esc(c.name)}</b><span class="ph">${esc(c.ph)}</span><div>${esc(c.txt)}</div></div>`).join('') : '<p class="note">Không có cách cục đặc biệt nào trong danh sách kiểm tra.</p>');
+  h += `<p class="src">Câu phú theo Tử Vi Đẩu Số Toàn Thư và Tử Vi Đẩu Số Tân Biên; app chỉ kiểm tra điều kiện chính, chưa xét hết phá cách.</p>`;
+  h += `<h4>Vận hạn năm ${L.year} (${L.age} tuổi âm)</h4>`;
+  h += dh ? `<p>Đại hạn ${dh.daihan}–${dh.daihan+9} tuổi đang ở cung <button class="chip" data-go="${dh.b}">${esc(dh.cung)} (${CHI[dh.b]})</button> với ${esc(dh.chinh.join(', ')||'vô chính diệu')}.</p>` : '<p>Chưa vào đại hạn đầu tiên.</p>';
+  h += `<p>Tiểu hạn năm ${CAN[L.can]} ${CHI[L.chi]} ở cung <button class="chip" data-go="${tih.b}">${esc(tih.cung)} (${CHI[tih.b]})</button>; Lưu Thái Tuế ở cung ${esc(at(L.chi).cung)}.</p>`;
+  const lh = T.TUHOA[L.can].map((s,i)=>{ const p=C.P.find(p=>p.chinh.includes(s)||p.phu.includes(s)); return `${T.HOA[i].replace('Hóa ','Lưu ')} ${s} → ${p?p.cung:'?'}`; });
+  h += `<p class="note">Lưu tứ hóa: ${lh.join(' · ')}.</p>`;
+  h += `<h4>Mười hai cung nói gì về bạn</h4>`;
+  for (let i=0;i<12;i++){ const p=at(C.menh+i); h += `<div class="qrow"><button data-go="${p.b}">${esc(p.cung)}<br><span class="dac">${CHI[p.b]} · ${esc(p.chinh.join(', ')||'VCD')}</span></button><div class="s">${esc(plainShort(p))}</div></div>`; }
+  h += `<p class="src">Bấm tên cung để đọc luận giải chi tiết và nguyên văn sách.</p>`;
+  return h;
+}
+
+// ---------- tra cứu sách ----------
+let libLoaded=false, curChap=0, shown=0;
+async function loadLib(){
+  if (libLoaded) return; libLoaded = true;
+  try { DB.lib = await getJSON('data/libtv.json', n=>$('#toc').innerHTML=`<p class="loading">Đang tải toàn văn… ${(n/1048576).toFixed(1)} MB</p>`); }
+  catch(e){ $('#toc').innerHTML='<p class="loading">Không tải được toàn văn. Hãy tải lại trang.</p>'; libLoaded=false; return; }
+  $('#toc').innerHTML = DB.lib.map((c,i)=>`<button data-c="${i}">${esc(c.t.replace(/\s+/g,' '))}</button>`).join('');
+  $('#toc').onclick = e => { const b=e.target.closest('button'); if(b) openChap(+b.dataset.c); };
+  openChap(0);
+}
+function openChap(i){ curChap=i; shown=0; document.querySelectorAll('#toc button').forEach(b=>b.setAttribute('aria-current', +b.dataset.c===i)); $('#reader').innerHTML=`<h2 style="margin-top:0">${esc(DB.lib[i].t.replace(/\s+/g,' '))}</h2><div id="rd"></div>`; more(); }
+function more(){ const c=DB.lib[curChap], rd=$('#rd'); $('#rd .more')?.remove(); rd.insertAdjacentHTML('beforeend', c.p.slice(shown,shown+150).map(t=>`<p>${esc(t)}</p>`).join('')); shown+=150; if(shown<c.p.length){ rd.insertAdjacentHTML('beforeend','<button class="more">Đọc tiếp</button>'); $('#rd .more').onclick=more; } }
+function search(){
+  const q = $('#q').value.trim().toLowerCase(); if (!q||!DB.lib) return;
+  let words = [q], res=[];
+  const scan = () => DB.lib.forEach((c,ci)=>c.p.forEach(t=>{ const lt=t.toLowerCase(); if (words.every(w=>lt.includes(w))) res.push([ci,t]); }));
+  scan(); if (!res.length && q.includes(' ')) { words = q.split(/\s+/); scan(); }
+  const re = new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  $('#reader').innerHTML = `<h2 style="margin-top:0">${res.length} đoạn khớp “${esc(q)}”</h2>` + res.slice(0,120).map(([ci,t])=>`<div class="res"><div class="ct">${esc(DB.lib[ci].t.replace(/\s+/g,' '))}</div><div>${esc(t).replace(re,'<mark>$1</mark>')}</div></div>`).join('') + (res.length>120?'<p class="note">Hiện 120 đoạn đầu, hãy thêm từ khóa để thu hẹp.</p>':'');
+}
+$('#qs').onclick = search; $('#q').addEventListener('keydown', e=>{ if(e.key==='Enter') search(); });
+
+// ---------- views ----------
+document.querySelector('nav').onclick = e => { const b=e.target.closest('button'); if(!b) return; go(b.dataset.v); };
+function go(v){ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected', b.dataset.v===v)); ['laso','sach','nguon'].forEach(x=>$('#v-'+x).hidden = x!==v); $('#f').hidden = v!=='laso'; if (v==='sach') loadLib(); if (v==='laso') requestAnimationFrame(drawLines); }
+
+async function getJSON(url, onp){
+  const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+  if (!r.body || !onp) return r.json();
+  const rd = r.body.getReader(), parts=[]; let n=0;
+  for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); n+=value.length; onp(n); }
+  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+}
+
+$('#v-nguon').innerHTML = `
+<h2 style="margin-top:4px">Những bộ sách tử vi nên đọc</h2>
+<p>App dùng cuốn bạn gửi làm nguồn lời luận chính, còn quy tắc an sao và các câu phú cách cục lấy theo những bộ sách được giới nghiên cứu tử vi Việt Nam và Trung Hoa coi là nền tảng.</p>
+<div class="books">
+ <div class="book"><h4>Tử Vi Đẩu Số Toàn Thư</h4><div class="by">Tương truyền Hi Di Trần Đoàn, bản khắc đời Minh</div>Bộ sách gốc của môn tử vi: cách an sao, ý nghĩa 12 cung và các bài phú (Thái Vi Phú, Cốt Tủy Phú, Nữ Mệnh Cốt Tủy Phú…). Các câu phú cách cục trong app lấy ý từ đây. Nguyên văn chữ Hán có trên <a href="https://zh.wikisource.org/zh-hant/%E7%B4%AB%E5%BE%AE%E6%96%97%E6%95%B8%E5%85%A8%E6%9B%B8/%E5%85%A8%E8%A6%BD">Wikisource</a>.</div>
+ <div class="book"><h4>Tử Vi Đẩu Số Tân Biên</h4><div class="by">Vân Đằng Thái Thứ Lang</div>Sách nền của trường phái Việt Nam, hệ thống lại cách an sao, độ miếu hãm và cách luận. App an sao, tứ hóa, miếu hãm, tiểu hạn theo hệ thống này.</div>
+ <div class="book"><h4>Tử Vi Đẩu Số Tinh Thành</h4><div class="by">Đại Đức Sơn Nhân · sách bạn gửi</div>Hai quyển thượng và hạ, luận rất chi tiết từng sao theo 12 địa chi và 12 cung, kèm phần tứ hóa và vận hạn. Toàn bộ lời luận trong app trích từ bản dịch máy của nhóm Tử Vi Cổ Học.</div>
+ <div class="book"><h4>Tử Vi Chỉ Nam</h4><div class="by">Song An Đỗ Văn Lưu</div>Sách nhập môn kinh điển ở Việt Nam, gọn và dễ tra, hợp để đối chiếu nghĩa từng sao.</div>
+ <div class="book"><h4>Tử Vi Nghiệm Lý</h4><div class="by">Thiên Lương</div>Đúc kết kinh nghiệm luận đoán thực tế, nhiều ví dụ lá số, mạnh về cách đoán vận hạn.</div>
+ <div class="book"><h4>Tử Vi Hàm Số</h4><div class="by">Nguyễn Phát Lộc</div>Hướng tiếp cận lý luận và hệ thống, giải thích vì sao các sao tương tác như vậy, hợp người muốn hiểu sâu.</div>
+ <div class="book"><h4>Bộ sách Trung Châu phái</h4><div class="by">Vương Đình Chi</div>Trường phái Hồng Kông nổi tiếng, luận theo tinh hệ (cặp sao) và tứ hóa, có nhiều bản dịch tiếng Việt. Phần tứ hóa của sách Tinh Thành cũng tham khảo nhiều từ hướng này.</div>
+</div>
+<h2>Quy tắc app đang dùng</h2>
+<ul>
+ <li>Đổi dương lịch sang âm lịch theo thuật toán của Hồ Ngọc Đức, múi giờ Việt Nam (GMT+7). Sinh từ 23 giờ được tính sang ngày hôm sau (giờ Tý).</li>
+ <li>Tháng nhuận tính như tháng chính. Một số thầy tính nửa sau tháng nhuận (từ ngày 16) sang tháng kế tiếp, nếu bạn theo cách đó thì nhập tháng sau ở chế độ âm lịch.</li>
+ <li>An Mệnh, Thân, cục, 14 chính tinh, Lộc Tồn, Kình Đà, Khôi Việt, Xương Khúc, Tả Hữu, Không Kiếp, Hỏa Linh, Tuần Triệt và khoảng 40 phụ tinh theo Thái Thứ Lang.</li>
+ <li>Tứ hóa: Canh là Nhật, Vũ, Âm, Đồng; Nhâm là Lương, Tử, Phủ, Vũ; Mậu hóa Khoa ở Hữu Bật (theo phái Việt Nam).</li>
+ <li>Đại hạn bắt đầu từ cung Mệnh theo số cục, dương nam âm nữ đi thuận, âm nam dương nữ đi nghịch. Tiểu hạn khởi theo tam hợp tuổi, nam thuận nữ nghịch.</li>
+ <li>Lời luận được ghép tự động: với mỗi chính tinh, app tìm đoạn sách nói đúng địa chi của cung đó và tô vàng. Hãy đọc thêm đoạn chung và tự cân nhắc cả tam phương tứ chính như sách dặn.</li>
+</ul>
+<p class="src">Nguồn tham khảo danh sách sách: <a href="https://toplist.vn/top-list/cuon-sach-day-xem-tu-vi-hay-nhat-ma-ban-nen-tim-doc-47637.htm">toplist.vn</a>, <a href="https://mytour.vn/vi/blog/bai-viet/top-10-cuon-sach-day-doc-tu-vi-tot-nhat.html">mytour.vn</a>, <a href="https://www.douban.com/doulist/152581155/">douban</a>.</p>`;
+
+// ---------- boot ----------
+build();
+Promise.all([getJSON('data/menh.json'), getJSON('data/cung.json')]).then(([a,b])=>{ DB.menh=a; DB.cung=b; showPanel(); }).catch(()=>{ $('#pbody').innerHTML='<p class="loading">Không tải được nội dung sách. Hãy tải lại trang.</p>'; });
+}
+</script>
