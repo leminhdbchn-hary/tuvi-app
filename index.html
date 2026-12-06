@@ -391,8 +391,10 @@ function cungView(b){
 
 // ---------- lời thường ----------
 const PL = window.PLAIN;
-const DACT = {M:'Sao đang ở thế miếu (rất sáng) nên những điểm tốt phát huy mạnh.',V:'Sao đang ở thế vượng (sáng) nên điểm tốt phát huy rõ.','Đ':'Sao ở thế đắc địa, tốt ở mức khá.',B:'Sao ở mức bình hòa, tốt xấu vừa phải.',H:'Sao ở thế hãm nên điểm tốt yếu đi, điểm hạn chế dễ lộ ra; cần sao tốt khác hỗ trợ.'};
-const HOAT = {'Hóa Lộc':'được Hóa Lộc nên thêm thuận lợi, có lộc','Hóa Quyền':'được Hóa Quyền nên mạnh mẽ, có tiếng nói hơn','Hóa Khoa':'được Hóa Khoa nên có danh tiếng, gặp khó có người gỡ','Hóa Kỵ':'bị Hóa Kỵ nên dễ vướng mắc, lo nghĩ, cần nhẫn nại'};
+const BAD2 = new Set(['Thiên Không','Thiên Nguyệt']);
+const isBad = s => T.BAD.has(s) || BAD2.has(s);
+const DACT = {M:'Sao đang ở vị trí rất mạnh nên điểm tốt phát huy rõ nhất.',V:'Sao đang ở vị trí mạnh nên điểm tốt phát huy rõ.','Đ':'Sao ở vị trí khá tốt.',B:'Sao ở vị trí trung bình, tốt xấu vừa phải.',H:'Sao đang ở vị trí yếu nên điểm tốt giảm đi, điểm xấu dễ lộ ra; cần sao tốt khác đỡ thêm.'};
+const HOAT = {'Hóa Lộc':'được thêm Hóa Lộc (lộc), nên thuận lợi, có lộc','Hóa Quyền':'được thêm Hóa Quyền (quyền), nên mạnh mẽ, có tiếng nói hơn','Hóa Khoa':'được thêm Hóa Khoa (danh), nên có tiếng tốt, gặp khó có người gỡ','Hóa Kỵ':'bị Hóa Kỵ (vướng), nên dễ vướng mắc, lo nghĩ, cần nhẫn nại'};
 function starLine(s, cung){
   const S = PL.STAR[s], c = PL.CUNG[cung]; if (!S||!c) return '';
   return c.f==='nguoi' ? `${c.w} ${S.nguoi}` : c.f==='ban' ? `${c.w}: ${S.ban.charAt(0).toLowerCase()+S.ban.slice(1)}` : S[c.f];
@@ -401,23 +403,23 @@ function plainSection(p){
   const c = PL.CUNG[p.cung], opp = at(p.b+6);
   let h = `<div class="plain"><h4>Luận giải dễ hiểu</h4><p class="lead">${esc(c.y)}</p>`;
   let stars = p.chinh, borrowed = false;
-  if (!stars.length) { borrowed = true; stars = opp.chinh; h += `<p>Cung này không có chính tinh, nên tính chất mượn từ cung đối diện (${esc(opp.cung)}) và chịu ảnh hưởng nhiều của các phụ tinh. Mọi điều dưới đây đều ở mức nhẹ hơn.</p>`; }
+  if (!stars.length) { borrowed = true; stars = opp.chinh; h += `<p>Cung này không có sao chính, nên mượn sao của cung đối diện (${esc(opp.cung)}) để xem, và chịu ảnh hưởng nhiều của các sao phụ. Mọi điều dưới đây đều ở mức nhẹ hơn.</p>`; }
   stars.forEach(s=>{
     const dac = borrowed ? opp.dac[s] : p.dac[s], hoa = (borrowed?opp.hoa:p.hoa)[s];
-    h += `<p><b>${esc(s)}</b> (${esc(PL.STAR[s].ban.split(',')[0].toLowerCase())}). ${esc(starLine(s,p.cung))} ${esc(DACT[dac]||'')}${hoa?' Sao này '+esc(HOAT[hoa])+'.':''}</p>`;
+    h += `<p><b>${esc(s)}</b> (${esc(PL.STAR[s].ban.split(',')[0].toLowerCase())}): ${esc(starLine(s,p.cung))} ${esc(DACT[dac]||'')}${hoa?' Sao này '+esc(HOAT[hoa])+'.':''}</p>`;
   });
-  if (p.chinh.length===2) h += `<p>Hai chính tinh cùng cung nên tính chất hòa lẫn: sao nào sáng hơn sẽ nổi trội hơn.</p>`;
+  if (p.chinh.length===2) h += `<p>Hai sao chính cùng một cung nên tính chất hòa lẫn, sao nào mạnh hơn sẽ nổi trội hơn.</p>`;
   const g = [], bd = [];
-  p.phu.forEach(s=>{ if (!PL.PHU[s]) return; (T.BAD.has(s)?bd:g).push(s); });
-  const desc = arr => [...new Set(arr.map(s=>PL.PHU[s]))].join('; ');
-  if (g.length) h += `<p>Sao tốt hỗ trợ: <b>${esc(g.join(', '))}</b>, nghĩa là ${esc(desc(g))}.</p>`;
-  if (bd.length) h += `<p>Sao cần đề phòng: <b>${esc(bd.join(', '))}</b>, nghĩa là ${esc(desc(bd))}.</p>`;
+  p.phu.forEach(s=>{ if (!PL.PHU[s]) return; (isBad(s)?bd:g).push(s); });
+  const lst = arr => [...new Set(arr)].map(s=>`${s} (${PL.PHU[s]})`).join(', ');
+  if (g.length) h += `<p><b>Sao tốt hỗ trợ:</b> ${esc(lst(g))}.</p>`;
+  if (bd.length) h += `<p><b>Sao cần đề phòng:</b> ${esc(lst(bd))}.</p>`;
   const hk = Object.entries(p.hoa).filter(([s])=>!p.chinh.includes(s));
   if (hk.length) h += `<p>${hk.map(([s,x])=>esc(s)+' '+esc(HOAT[x])).join('; ')}.</p>`;
   const v = [...new Set(p.vong)];
-  if (v.length) h += `<p>Cung bị ${esc(v.join(' và '))}: ${esc(v.map(x=>PL.PHU[x]).join('; '))}.</p>`;
-  if (p.than) h += `<p>Thân cư ở cung này, nên chuyện của cung ${esc(p.cung)} càng về sau càng quan trọng với bạn.</p>`;
-  if (p.b===C.luu.daihan) h += `<p>Bạn đang đi đại hạn ở cung này (${p.daihan}–${p.daihan+9} tuổi), nên những điều trên đang ảnh hưởng rõ trong 10 năm này.</p>`;
+  if (v.length && p.b!==C.menh) h += `<p>Cung gặp ${esc(v.join(' và '))}: ${esc(v.map(x=>PL.PHU[x]).join('; '))}.</p>`;
+  if (p.than) h += `<p>Cung Thân (nói về nửa đời sau) nằm ở đây, nên chuyện của cung ${esc(p.cung)} càng về sau càng quan trọng với bạn.</p>`;
+  if (p.b===C.luu.daihan) h += `<p>Bạn đang trong giai đoạn 10 năm (đại hạn) của cung này (${p.daihan}–${p.daihan+9} tuổi), nên những điều trên đang ảnh hưởng rõ trong 10 năm này.</p>`;
   if (p.b===C.luu.tieuhan) h += `<p>Năm ${C.luu.year} tiểu hạn rơi vào cung này, chuyện thuộc cung ${esc(p.cung)} sẽ nổi bật trong năm.</p>`;
   return h + '</div>' + extraSection(p);
 }
@@ -442,13 +444,13 @@ function phuBo(p, wide){
 function extraSection(p){
   let h = '';
   const bo = boOf(p), isM = p.b===C.menh;
-  if (bo) h += `<p><b>${esc(bo.t)}</b>: ${esc(isM ? bo.menh : bo.y)}</p>`;
+  if (bo) h += `<p><b>${esc(bo.t)}</b> (${esc(bo.s.join(' và '))} cùng cung): ${esc(isM ? bo.menh : bo.y)}</p>`;
   const pb = phuBo(p, isM);
-  if (pb.length) h += `<p class="note">${isM?'Bộ sao hội trong tam phương tứ chính':'Bộ sao trong cung'}:</p><ul class="pb">${pb.map(x=>`<li class="${x.k}"><b>${esc(x.t)}</b>: ${esc(x.x)}</li>`).join('')}</ul>`;
-  if (isM && p.truongsinh && EX.TS[p.truongsinh]) h += `<p>${esc(EX.TS[p.truongsinh])}</p>`;
-  if (isM && p.vong.length) h += `<p>Mệnh gặp ${esc([...new Set(p.vong)].join(', '))}: tuổi trẻ thường gặp trở ngại hoặc phải tự lập sớm, sau khoảng 30 tuổi (Triệt) hoặc trung niên (Tuần) mới hanh thông hơn. Sao xấu ở Mệnh cũng nhờ vậy mà bớt hại.</p>`;
+  if (pb.length) h += `<p class="note">${isM?'Các cặp sao đáng chú ý ở cung Mệnh và các cung chiếu về Mệnh (Tài Bạch, Quan Lộc, Thiên Di)':'Các cặp sao đáng chú ý trong cung'}:</p><ul class="pb">${pb.map(x=>`<li class="${x.k}"><b>${esc(x.t)}</b> (${esc(x.a.join(', '))}): ${esc(x.x)}</li>`).join('')}</ul>`;
+  if (isM && p.truongsinh && EX.TS[p.truongsinh]) h += `<p>Sức sống của Mệnh (theo vòng Trường Sinh) ở giai đoạn ${esc(EX.TS[p.truongsinh])}</p>`;
+  if (isM && p.vong.length) { const v=[...new Set(p.vong)]; h += `<p>Mệnh gặp ${esc(v.join(' và '))}: tuổi trẻ thường gặp trở ngại hoặc phải tự lập sớm, ${v.includes('Triệt')?'sau khoảng 30 tuổi':'từ tuổi trung niên'} mới thuận hơn. Bù lại, các sao xấu ở Mệnh cũng bớt hại.</p>`; }
   const lh = Object.entries(p.luuHoa||{});
-  if (lh.length) h += `<p>Năm ${C.luu.year}: ${lh.map(([s,x])=>`${x.replace('Hóa','Lưu Hóa')} rơi vào ${s}, ${EX.LUUHOA[x]} ${EX.TOPIC[p.cung]}`).map(esc).join('; ')}.</p>`;
+  if (lh.length) h += `<p>Riêng năm ${C.luu.year}, chuyện ${esc(EX.TOPIC[p.cung])}: ${lh.map(([s,x])=>`${EX.LUUHOA[x]} (${x.replace('Hóa','Lưu Hóa')} ở sao ${s})`).map(esc).join('; ')}.</p>`;
   if (isM) { const adv = p.chinh.map(s=>EX.ADVICE[s]).filter(Boolean); if (adv.length) h += `<p><b>Lời khuyên:</b> ${esc(adv.join(' '))}</p>`; }
   return h ? `<div class="plain"><h4>Luận giải tổng hợp</h4>${h}<p class="src">Biên soạn từ kiến thức tử vi phổ thông, chỉ để tham khảo.</p></div>` : '';
 }
@@ -456,38 +458,42 @@ function starText(p, key){
   const stars = p.chinh.length ? p.chinh : at(p.b+6).chinh;
   if (!stars.length) return '';
   const src = p.chinh.length ? p : at(p.b+6);
-  return stars.map(s=>{ const t = PL.STAR[s] && PL.STAR[s][key]; const d = src.dac[s]; return t ? t + (d==='H' ? ` (${s} hãm nên điểm tốt giảm bớt.)` : '') : ''; }).filter(Boolean).join(' ');
+  return stars.map(s=>{ const t = PL.STAR[s] && PL.STAR[s][key]; const d = src.dac[s]; return t ? t + (d==='H' ? ` (Sao ${s} ở vị trí yếu nên điểm tốt giảm bớt.)` : '') : ''; }).filter(Boolean).join(' ');
 }
 function luanTong(){
   const m = at(C.menh), L = C.luu, hanh = EX.HANH[C.banMenhH];
   const byCung = n => C.P.find(p=>p.cung===n);
   const sec = (t, body) => body ? `<h5>${t}</h5>${body}` : '';
   const P_ = t => t ? `<p>${esc(t)}</p>` : '';
-  let tc = P_(m.chinh.length ? starText(m,'menh') : 'Mệnh vô chính diệu: tính cách linh hoạt, dễ thích nghi, chịu ảnh hưởng nhiều của môi trường và các sao ở cung đối diện. ' + starText(m,'menh'));
+  let tc = P_(m.chinh.length ? starText(m,'menh') : 'Cung Mệnh không có sao chính: tính cách linh hoạt, dễ thích nghi, chịu ảnh hưởng nhiều của môi trường và các sao ở cung đối diện. ' + starText(m,'menh'));
   const bo = boOf(m); if (bo) tc += P_(bo.menh);
   if (hanh) tc += P_(hanh.t);
-  if (m.truongsinh) tc += P_(EX.TS[m.truongsinh]);
+  if (m.truongsinh) tc += P_('Sức sống của Mệnh (theo vòng Trường Sinh) ở giai đoạn ' + EX.TS[m.truongsinh]);
   const pb = phuBo(m, true);
-  if (pb.length) tc += P_('Các bộ sao hội về Mệnh: ' + pb.map(x=>x.t+' ('+x.x.split(':')[0].split('.')[0].toLowerCase()+')').join(', ') + '.');
+  const pbG = pb.filter(x=>x.k!=='bad'), pbB = pb.filter(x=>x.k==='bad');
+  if (pbG.length) tc += P_('Điểm cộng: ' + pbG.map(x=>x.p).join('; ') + '.');
+  if (pbB.length) tc += P_('Điểm cần cẩn thận: ' + pbB.map(x=>x.p).join('; ') + '.');
   const ql = byCung('Quan Lộc'), tb = byCung('Tài Bạch');
   let cv = P_(starText(ql,'viec')) + P_(starText(tb,'tien'));
-  const cvBo = [...phuBo(ql,false), ...phuBo(tb,false)].map(x=>x.t+': '+x.x);
+  const cvBo = [...phuBo(ql,false), ...phuBo(tb,false)].map(x=>x.x);
   if (cvBo.length) cv += P_(cvBo.join(' '));
   if (hanh) cv += P_(`Theo bản mệnh ${C.banMenhH}, các ngành có thể hợp: ${hanh.nghe}.`);
   const pt = byCung('Phu Thê');
   let tt = P_(starText(pt,'tinh'));
-  const ptBo = phuBo(pt,false); if (ptBo.length) tt += P_(ptBo.map(x=>x.t+': '+x.x).join(' '));
-  const boPT = boOf(pt); if (boPT) tt += P_(`Cung Phu Thê có ${boPT.t}: ${boPT.y.charAt(0).toLowerCase()+boPT.y.slice(1)}`);
+  const ptBo = phuBo(pt,false); if (ptBo.length) tt += P_(ptBo.map(x=>x.x).join(' '));
+  const boPT = boOf(pt); if (boPT) tt += P_(`Hai sao chính ở cung bạn đời (${boPT.s.join(' và ')}) cho thấy: ${boPT.y.split(': ').slice(1).join(': ')}`);
   const tu = byCung('Tử Tức'); if (tu) { const t = starText(tu,'nguoi'); if (t) tt += P_('Con cái ' + t); }
   const ta = byCung('Tật Ách');
-  let sk = P_(starText(ta,'suc'));
+  const sucList = (ta.chinh.length?ta.chinh:at(ta.b+6).chinh).map(s=>(PL.STAR[s].suc||'').replace(/^Cần chú ý /,'').replace(/\.$/,'')).filter(Boolean);
+  let sk = sucList.length ? P_('Nên chú ý ' + sucList.join('; ') + '.') : '';
   if (EX.SUC[C.banMenhH]) sk += P_(`Theo bản mệnh ${C.banMenhH}, nên để ý thêm ${EX.SUC[C.banMenhH]}.`);
-  if (starsIn(ta).some(s=>['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp','Thiên Hình'].includes(s))) sk += P_('Cung Tật Ách có sát tinh: đề phòng tai nạn, va chạm, phẫu thuật nhỏ; nên lái xe cẩn thận và khám sức khỏe định kỳ.');
+  if (starsIn(ta).some(s=>['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp','Thiên Hình'].includes(s))) sk += P_('Cung sức khỏe có sao xấu: đề phòng tai nạn, va chạm, phẫu thuật nhỏ; nên lái xe cẩn thận và khám sức khỏe định kỳ.');
   let vh = '';
-  if (L.daihan!=null) { const dh = at(L.daihan); vh += P_(`Đại hạn ${dh.daihan}–${dh.daihan+9} tuổi ở cung ${dh.cung}. ${EX.DAIHAN[dh.cung]} ${dh.chinh.length ? 'Sao chủ đạo của giai đoạn này: ' + dh.chinh.join(', ') + ' (' + dh.chinh.map(s=>PL.STAR[s].ban.split(',')[0].toLowerCase()).join('; ') + ').' : 'Cung vô chính diệu nên giai đoạn này chịu ảnh hưởng nhiều của hoàn cảnh.'}`); }
+  if (L.daihan!=null) { const dh = at(L.daihan); vh += P_(`Giai đoạn 10 năm hiện tại (đại hạn, từ ${dh.daihan} đến ${dh.daihan+9} tuổi) đi qua cung ${dh.cung}. ${EX.DAIHAN[dh.cung]} ${dh.chinh.length ? 'Sao chủ đạo của giai đoạn này: ' + dh.chinh.join(', ') + ' (' + dh.chinh.map(s=>PL.STAR[s].ban.split(',')[0].toLowerCase()).join('; ') + ').' : 'Cung này không có sao chính nên giai đoạn này chịu ảnh hưởng nhiều của hoàn cảnh.'}`); }
   const th = at(L.tieuhan);
-  vh += P_(`Năm ${L.year}, tiểu hạn ở cung ${th.cung}: chuyện ${EX.TOPIC[th.cung]} sẽ nổi bật trong năm.`);
-  const lh = []; C.P.forEach(p=>Object.entries(p.luuHoa||{}).forEach(([s,x])=>lh.push(`${x.replace('Hóa','Lưu Hóa')} (${s}) vào cung ${p.cung}, ${EX.LUUHOA[x]} ${EX.TOPIC[p.cung]}`)));
+  vh += P_(`Riêng năm ${L.year} (tiểu hạn ở cung ${th.cung}), chuyện ${EX.TOPIC[th.cung]} sẽ được chú ý nhiều.`);
+  const ORD = ['Hóa Lộc','Hóa Quyền','Hóa Khoa','Hóa Kỵ']; const lh = []; C.P.forEach(p=>{ const e=Object.values(p.luuHoa||{}).sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b)); if(e.length) lh.push([ORD.indexOf(e[0]), `Chuyện ${EX.TOPIC[p.cung]}: ${e.map(x=>EX.LUUHOA[x]).join('; nhưng cũng ')}`]); }); lh.sort((a,b)=>a[0]-b[0]); lh.forEach((x,i)=>lh[i]=x[1]);
+  if (lh.length) vh += P_('Những điểm nổi bật trong năm:');
   if (lh.length) vh += `<ul>${lh.map(x=>`<li>${esc(x)}.</li>`).join('')}</ul>`;
   let lk = '';
   const adv = m.chinh.map(s=>EX.ADVICE[s]).filter(Boolean); if (adv.length) lk += P_(adv.join(' '));
@@ -538,8 +544,8 @@ function cachCuc(){
   if (!m.chinh.length) add('mid','Mệnh vô chính diệu','Mệnh vô chính diệu, đắc tam không phú quý khả kỳ.','Tính cách dễ chịu ảnh hưởng hoàn cảnh; nếu gặp Tuần, Triệt, Không thì lại hay.');
   return out;
 }
-const THANCU = {'Mệnh':'Thân Mệnh đồng cung: tính cách trước sau như một, tự lập, đời người do mình quyết.','Phúc Đức':'Thân cư Phúc Đức: coi trọng đời sống tinh thần, hưởng phúc ông bà, dòng họ.','Quan Lộc':'Thân cư Quan Lộc: cả đời xoay quanh sự nghiệp, lấy công danh làm trọng.','Tài Bạch':'Thân cư Tài Bạch: chú trọng tiền bạc, giỏi xoay xở tài chính.','Thiên Di':'Thân cư Thiên Di: hay di chuyển, ra ngoài mới phát, hợp làm ăn xa.','Phu Thê':'Thân cư Phu Thê: hôn nhân và người phối ngẫu ảnh hưởng lớn đến cuộc đời.'};
-const QH = {duocsinh:'Cục sinh Mệnh: được hoàn cảnh nâng đỡ, làm việc gì cũng có trợ lực. Đây là thế tốt nhất.', sinhra:'Mệnh sinh Cục: phải cho đi, gánh vác nhiều, công sức bỏ ra lớn hơn thu về.', dong:'Mệnh và Cục đồng hành: bình hòa, ổn định.', khac:'Mệnh khắc Cục: tự lực vượt hoàn cảnh, làm chủ được nhưng vất vả.', bikhac:'Cục khắc Mệnh: hoàn cảnh hay gây trở ngại, cần chính tinh tốt hoặc cát tinh cứu giải.'};
+const THANCU = {'Mệnh':'Thân nằm cùng cung Mệnh: tính cách trước sau như một, tự lập, đời mình do mình quyết.','Phúc Đức':'Thân nằm ở cung Phúc Đức: về sau coi trọng đời sống tinh thần, được hưởng phúc ông bà, dòng họ.','Quan Lộc':'Thân nằm ở cung Quan Lộc: về sau cuộc sống xoay quanh công việc, coi trọng sự nghiệp.','Tài Bạch':'Thân nằm ở cung Tài Bạch: về sau chú trọng tiền bạc, giỏi xoay xở tài chính.','Thiên Di':'Thân nằm ở cung Thiên Di: hay đi lại, ra ngoài hoặc đi xa mới phát.','Phu Thê':'Thân nằm ở cung Phu Thê: người bạn đời ảnh hưởng lớn đến cuộc sống của bạn về sau.'};
+const QH = {duocsinh:'Hoàn cảnh nâng đỡ bản thân (Cục sinh Mệnh): làm gì cũng hay có trợ lực. Đây là thế tốt nhất.', sinhra:'Bản thân phải gánh vác cho hoàn cảnh (Mệnh sinh Cục): công sức bỏ ra thường nhiều hơn thu về.', dong:'Bản thân và hoàn cảnh cùng loại (Mệnh Cục đồng hành): bình ổn.', khac:'Bản thân lấn át hoàn cảnh (Mệnh khắc Cục): tự lực vượt khó, làm chủ được nhưng vất vả.', bikhac:'Hoàn cảnh hay cản trở bản thân (Cục khắc Mệnh): cần nỗ lực và sao tốt hỗ trợ.'};
 function firstHit(p){
   if (!p.chinh.length) return 'Vô chính diệu, mượn sao cung đối diện.';
   const s = p.chinh[0], key = T.MAINKEY[s];
@@ -552,10 +558,10 @@ function tongQuan(){
   const m = at(C.menh), th = at(C.than), L = C.luu, dh = L.daihan!=null?at(L.daihan):null, tih = at(L.tieuhan);
   let h = `<h3>Tổng quan lá số</h3>
   <div class="chips"><span class="chip">Mệnh tại ${CHI[C.menh]}: ${esc(m.chinh.join(', ')||'vô chính diệu')}</span><span class="chip">${C.cucName}</span><span class="chip">Bản mệnh ${C.banMenh}</span></div>${luanTong()}
-  <h4>Mệnh, Cục, Thân</h4>
+  <h4>Bản thân và hoàn cảnh</h4>
   <p>${QH[T.quanHe(C.banMenhH,C.cucH)]} (Bản mệnh ${C.banMenhH}, ${C.cucName}).</p>
-  <p>${C.yang===(C.menh%2===0)?'Âm dương thuận lý: tuổi '+(C.yang?'dương':'âm')+' có Mệnh ở cung '+(C.yang?'dương':'âm')+', mọi việc thuận hơn.':'Âm dương nghịch lý: tuổi '+(C.yang?'dương':'âm')+' mà Mệnh ở cung '+(C.yang?'âm':'dương')+', thường phải cố gắng nhiều hơn.'}</p>
-  <p>${THANCU[th.cung]||''} Mệnh chủ ${C.menhChu}, Thân chủ ${C.thanChu}.</p>`;
+  <p>${C.yang===(C.menh%2===0)?'Tuổi và vị trí cung Mệnh hợp nhau (âm dương thuận lý): mọi việc dễ thuận hơn.':'Tuổi và vị trí cung Mệnh không hợp nhau (âm dương nghịch lý): thường phải cố gắng nhiều hơn người khác.'}</p>
+  <p>Cung Mệnh nói về nửa đời đầu, cung Thân nói về nửa đời sau (khoảng từ 30 tuổi). ${THANCU[th.cung]||''}</p><p class="note">Mệnh chủ ${C.menhChu}, Thân chủ ${C.thanChu} (hai sao đại diện cho bản thân, dùng khi xem sâu).</p>`;
   const cc = cachCuc();
   h += `<h4>Cách cục nhận ra (${cc.length})</h4>` + (cc.length ? cc.map(c=>`<div class="cc ${c.k}"><b>${esc(c.name)}</b><span class="ph">${esc(c.ph)}</span><div>${esc(c.txt)}</div></div>`).join('') : '<p class="note">Không có cách cục đặc biệt nào trong danh sách kiểm tra.</p>');
   h += `<p class="src">Câu phú theo Tử Vi Đẩu Số Toàn Thư và Tử Vi Đẩu Số Tân Biên; app chỉ kiểm tra điều kiện chính, chưa xét hết phá cách.</p>`;

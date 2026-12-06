@@ -118,7 +118,7 @@
     ['Thái Dương', 'Vũ Khúc', 'Thái Âm', 'Thiên Đồng'], ['Cự Môn', 'Thái Dương', 'Văn Khúc', 'Văn Xương'],
     ['Thiên Lương', 'Tử Vi', 'Thiên Phủ', 'Vũ Khúc'], ['Phá Quân', 'Cự Môn', 'Thái Âm', 'Tham Lang']];
   const HOA = ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ'];
-  const BAD = new Set(['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Thiên Hình', 'Thiên Riêu', 'Kiếp Sát', 'Cô Thần', 'Quả Tú', 'Thiên Khốc', 'Thiên Hư', 'Phá Toái', 'Đại Hao', 'Tiểu Hao', 'Tang Môn', 'Bạch Hổ', 'Điếu Khách', 'Quan Phù', 'Tử Phù', 'Tuế Phá', 'Thiên Thương', 'Thiên Sứ', 'Lưu Hà', 'Bệnh Phù', 'Phục Binh', 'Quan Phủ', 'Phi Liêm', 'Thiên La', 'Địa Võng', 'Âm Sát', 'Hóa Kỵ']);
+  const BAD = new Set(['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Thiên Hình', 'Thiên Riêu', 'Kiếp Sát', 'Cô Thần', 'Quả Tú', 'Thiên Khốc', 'Thiên Hư', 'Phá Toái', 'Đại Hao', 'Tiểu Hao', 'Tang Môn', 'Bạch Hổ', 'Điếu Khách', 'Quan Phù', 'Tử Phù', 'Tuế Phá', 'Thiên Thương', 'Thiên Sứ', 'Lưu Hà', 'Bệnh Phù', 'Phục Binh', 'Quan Phủ', 'Phi Liêm', 'Thiên La', 'Địa Võng', 'Âm Sát', 'Hóa Kỵ', 'Thiên Không', 'Thiên Nguyệt']);
   const GROUP = {
     'Lộc Tồn': 16, 'Thiên Mã': 16, 'Văn Xương': 17, 'Văn Khúc': 17, 'Thiên Khôi': 18, 'Thiên Việt': 18, 'Tả Phụ': 19, 'Hữu Bật': 19,
     'Kình Dương': 20, 'Đà La': 20, 'Hỏa Tinh': 21, 'Linh Tinh': 21, 'Địa Không': 22, 'Địa Kiếp': 22, 'Hóa Lộc': 23, 'Hóa Quyền': 23, 'Hóa Khoa': 23, 'Hóa Kỵ': 23,
