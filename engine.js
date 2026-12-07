@@ -162,6 +162,7 @@
     // Sao theo can năm
     const LT = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0][ys];
     put(LT, 'Lộc Tồn'); put(LT + 1, 'Kình Dương'); put(LT - 1, 'Đà La');
+    put(LT + 8, 'Quốc Ấn'); put(LT - 7, 'Đường Phù'); // Lộc Tồn đếm thuận đến cung thứ 9 / nghịch đến cung thứ 8
     BACSI.forEach((n, i) => P[md(LT + (thuan ? i : -i))].bacsi = n);
     put([1, 0, 11, 11, 1, 0, 6, 6, 3, 3][ys], 'Thiên Khôi'); put([7, 8, 9, 9, 7, 8, 2, 2, 5, 5][ys], 'Thiên Việt');
     put([7, 4, 5, 2, 3, 9, 11, 9, 10, 6][ys], 'Thiên Quan'); put([9, 8, 0, 11, 3, 2, 6, 5, 6, 5][ys], 'Thiên Phúc');

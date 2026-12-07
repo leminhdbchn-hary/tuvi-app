@@ -117,7 +117,7 @@ PHU: {
 'Thiên Thương':'buồn phiền, hạn xấu','Thiên Sứ':'buồn phiền, hạn xấu','Phá Toái':'đổ vỡ, hao tốn','Phi Liêm':'thị phi đến nhanh',
 'Đại Hao':'tiêu hao tiền bạc','Tiểu Hao':'hao hụt nhỏ, chi tiêu vặt','Thiên Đức':'phúc đức, giải bớt điều xấu','Nguyệt Đức':'phúc đức, giải bớt điều xấu',
 'Giải Thần':'giúp hóa giải chuyện xấu','Thiên Nguyệt':'hay ốm vặt','Thiên Vu':'tinh ý, có thể được thừa kế','Thiên Quan':'quý nhân, công danh','Thiên Phúc':'có phúc, gặp may',
-'Thiên Thọ':'hiền, sống thọ','Thiên Tài':'có tài năng riêng','Tuần':'làm mọi việc chậm lại (tốt bớt tốt, xấu bớt xấu), nhẹ dần sau tuổi trung niên','Triệt':'như bị chặn ngang, cản trở rõ nhất trước khoảng 30 tuổi',
+'Quốc Ấn':'có chức phận, được công nhận chính thức, dễ được giao việc có trách nhiệm (con dấu, ấn tín)','Đường Phù':'thuận về giấy tờ, bằng cấp, nhà cửa đất đai; dễ có vị trí trong cơ quan, tổ chức','Thiên Thọ':'hiền, sống thọ','Thiên Tài':'có tài năng riêng','Tuần':'làm mọi việc chậm lại (tốt bớt tốt, xấu bớt xấu), nhẹ dần sau tuổi trung niên','Triệt':'như bị chặn ngang, cản trở rõ nhất trước khoảng 30 tuổi',
 'Thiên Giải':'giúp hóa giải chuyện xấu','Địa Giải':'giúp hóa giải chuyện xấu','Thiên Y':'có duyên với y dược','Lưu Hà':'đề phòng sông nước, tai nạn','Thiên Không':'nhiều mưu mẹo nhưng dễ hụt hẫng, được rồi mất',
 'Tang Môn':'tang tóc, buồn phiền','Bạch Hổ':'tai nạn, tranh chấp','Điếu Khách':'lời ra tiếng vào','Quan Phù':'giấy tờ, kiện tụng','Tuế Phá':'ngang ngạnh, phá vỡ','Thái Tuế':'thị phi, tranh luận'
 },
