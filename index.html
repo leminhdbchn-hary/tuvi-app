@@ -90,6 +90,26 @@ summary{cursor:pointer;font-weight:700;font-size:15px}
 details>div{padding-top:8px}
 .src{font-size:13px;color:var(--mute)}
 .note{font-size:14px;color:var(--mute)}
+.life{display:flex;gap:4px;margin:10px 0 4px}
+.lb{flex:1;display:flex;flex-direction:column;border:0;background:transparent;padding:0;cursor:pointer;min-width:0;font:inherit;color:inherit}
+.lb .up,.lb .dn{height:48px;display:flex;flex-direction:column;justify-content:flex-end}.lb .dn{justify-content:flex-start;border-top:1px solid var(--line)}
+.lb .bar{display:block;border-radius:4px;margin:0 2px}
+.lb .la{text-align:center;font-size:12px;color:var(--mute);margin-top:2px}
+.lb.cur .la{color:var(--ink);font-weight:800}.lb:hover .bar{filter:brightness(1.15)}
+.g2 .bar{background:var(--jade)}.g1 .bar{background:color-mix(in srgb,var(--jade) 55%,transparent)}.n .bar{background:var(--gold)}.b1 .bar{background:color-mix(in srgb,var(--red) 55%,transparent)}.b2 .bar{background:var(--red)}
+.lvb{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:4px;color:#fff}
+.lvb.g2{background:var(--jade)}.lvb.g1{background:color-mix(in srgb,var(--jade) 70%,#888)}.lvb.n{background:var(--gold);color:#1d1100}.lvb.b1{background:color-mix(in srgb,var(--red) 65%,#888)}.lvb.b2{background:var(--red)}
+.lgd .lvb{margin-bottom:3px}
+.dhk{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:10px 12px;margin:10px 0;scroll-margin-top:60px;transition:background .3s}
+.dhk.g2,.dhk.g1{border-left-color:var(--jade)}.dhk.b1,.dhk.b2{border-left-color:var(--red)}
+.dhk.cur{background:var(--paper);box-shadow:0 0 0 2px var(--gold)}.dhk.flash{background:var(--hl)}
+.dhh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:4px}.dhh b{font-size:17px}.dhh>span:nth-child(2){color:var(--mute);font-size:14px}
+.dhc{font-size:14.5px}.dhk p{margin:0 0 7px}
+.dhl{margin:2px 0 8px;padding-left:20px;font-size:14.5px}.dhl li{margin:2px 0}
+.tip{background:var(--hl);border-radius:8px;padding:7px 10px}
+.gd{color:var(--jade);font-weight:700}.bd{color:var(--red);font-weight:700}
+.yl{list-style:none;padding:0;margin:6px 0;font-size:14.5px}.yl li{padding:6px 0 6px 10px;border-left:3px solid var(--line);margin:4px 0}
+.yl li.g1{border-left-color:var(--jade)}.yl li.b1{border-left-color:var(--red)}
 .cc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
 .cc b{display:block}.cc .ph{font-style:italic;color:var(--mute);font-size:14.5px}
 .cc.good{border-left:4px solid var(--jade)}.cc.bad{border-left:4px solid var(--red)}.cc.mid{border-left:4px solid var(--gold)}
@@ -165,7 +185,7 @@ a{color:var(--red)}
         <p class="note">Bấm vào một cung để xem luận giải. Đường đỏ nối tam phương tứ chính của cung đang chọn.</p>
       </div>
       <aside class="panel">
-        <div class="ptabs" role="tablist"><button data-p="tong" aria-selected="true">Tổng quan</button><button data-p="cung" aria-selected="false">Cung đang chọn</button></div>
+        <div class="ptabs" role="tablist"><button data-p="tong" aria-selected="true">Tổng quan</button><button data-p="doi" aria-selected="false">Trọn đời</button><button data-p="cung" aria-selected="false">Cung đang chọn</button></div>
         <div class="pbody" id="pbody"><p class="loading">Đang tải nội dung sách…</p></div>
       </aside>
     </div>
@@ -332,7 +352,9 @@ function showPanel(){
   if (!C) return;
   const pb = $('#pbody');
   if (!DB.menh || !DB.cung) { pb.innerHTML = '<p class="loading">Đang tải nội dung sách…</p>'; return; }
-  pb.innerHTML = ptab==='tong' ? tongQuan() : cungView(sel);
+  pb.innerHTML = ptab==='tong' ? tongQuan() : ptab==='doi' ? tronDoi() : cungView(sel);
+  pb.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{ const el=$('#dh-'+b.dataset.jump); if(el){ el.scrollIntoView({behavior:'smooth',block:'start'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1200); } });
+  pb.querySelectorAll('details[data-dh]').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open && !d.dataset.done){ const x=daiHanList().find(z=>z.p.b===+d.dataset.dh); d.querySelector('div').innerHTML = yearRows(x); d.dataset.done=1; } }));
   pb.scrollTop = 0; $('.panel').scrollTop = 0;
   pb.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>pick(+b.dataset.go));
   pb.querySelectorAll('details[data-g]').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open && !d.dataset.done){ const x=DB.menh['g'+d.dataset.g]; d.querySelector('div').innerHTML = x.p.map(t=>para(t)).join('') + `<p class="src">Nguồn: Tinh Thành, Chương 8 · ${esc(x.title)}</p>`; d.dataset.done=1; } }));
@@ -575,6 +597,129 @@ function tongQuan(){
   h += `<p class="src">Bấm tên cung để đọc luận giải chi tiết và nguyên văn sách.</p>`;
   return h;
 }
+
+// ---------- xem tử vi trọn đời (đại hạn & tiểu hạn từng năm, dữ liệu tĩnh) ----------
+const GOODS = ['Tả Phụ','Hữu Bật','Văn Xương','Văn Khúc','Thiên Khôi','Thiên Việt','Lộc Tồn'];
+const SATS = ['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp'];
+const DACS = {M:2,V:2,'Đ':1,B:0,H:-2};
+const HOAS = {'Hóa Lộc':2,'Hóa Quyền':1.5,'Hóa Khoa':1.5,'Hóa Kỵ':-2};
+const TSS = {'Trường Sinh':.5,'Lâm Quan':.5,'Đế Vượng':.5,'Bệnh':-.5,'Tử':-.5,'Tuyệt':-.5};
+const LV = [
+  {min:6, k:'g2', w:'Rất thuận', t:'Đây là một trong những giai đoạn đẹp nhất đời bạn: nên mạnh dạn làm việc lớn, mở rộng, đầu tư cho bản thân và các mối quan hệ.'},
+  {min:3.5, k:'g1', w:'Thuận', t:'Giai đoạn khá thuận: cố gắng đều đặn sẽ thấy kết quả, có thể tính chuyện dài hơi.'},
+  {min:-0.6, k:'n', w:'Bình thường', t:'Giai đoạn tốt xấu đan xen: giữ nhịp ổn định, học thêm, tích lũy dần, tránh mạo hiểm lớn.'},
+  {min:-2.5, k:'b1', w:'Nhiều thử thách', t:'Giai đoạn nhiều thử thách: nên làm chắc ăn, giữ sức khỏe và tiền bạc, chưa vội mở rộng.'},
+  {min:-99, k:'b2', w:'Khó khăn', t:'Giai đoạn vất vả nhất: lấy giữ gìn làm chính, tránh vay mượn, đứng ra bảo lãnh hay đầu tư liều; sống chậm lại và chăm lo sức khỏe.'}
+];
+const lvOf = s => LV.find(x=>s>=x.min);
+const findStar = s => C.P.find(p=>p.chinh.includes(s)||p.phu.includes(s));
+const hoaVN = h => ({'Hóa Lộc':'Lộc','Hóa Quyền':'Quyền','Hóa Khoa':'Khoa','Hóa Kỵ':'Kỵ'})[h];
+/* Điểm của một cung khi vận đi qua: sao chính sáng/hãm, tứ hóa gốc, cát tinh, sát tinh, Tuần Triệt, Trường Sinh; cộng nửa phần của tam phương tứ chính */
+function cungScore(p){
+  const own = q => {
+    let s = 0;
+    const st = q.chinh.length ? q.chinh : at(q.b+6).chinh, src = q.chinh.length ? q : at(q.b+6);
+    st.forEach(x=>{ s += (DACS[src.dac[x]]||0) / st.length; });
+    if (!q.chinh.length) s -= .5;
+    Object.values(q.hoa).forEach(h=>s += HOAS[h]);
+    q.phu.forEach(x=>{ if (GOODS.includes(x)) s += 1; else if (SATS.includes(x)) s -= 1; else if (x==='Thiên Hình') s -= .5; });
+    return s;
+  };
+  let s = own(p) + [md(p.b+4), md(p.b-4), md(p.b+6)].reduce((a,b)=>a + own(at(b))*.4, 0);
+  if (p.vong.length) s -= .7;
+  s += TSS[p.truongsinh]||0;
+  return s;
+}
+/* Tứ hóa của đại hạn theo Can của cung */
+function dhHoa(p){
+  return T.TUHOA[p.can].map((s,i)=>({s, h:T.HOA[i], q:findStar(s)})).filter(x=>x.q);
+}
+function daiHanList(){
+  const tp = b => [b, md(b+4), md(b-4), md(b+6)];
+  return [...C.P].sort((a,b)=>a.daihan-b.daihan).filter(p=>p.daihan<100).map(p=>{
+    let sc = cungScore(p);
+    const hs = dhHoa(p), T4 = tp(p.b);
+    hs.forEach(x=>{ const inC = x.q.b===p.b, inT = T4.includes(x.q.b);
+      if (x.h==='Hóa Kỵ') sc += inC ? -2 : inT ? -1 : 0;
+      else if (x.h==='Hóa Lộc') sc += inT ? 1.5 : 0;
+      else sc += inT ? .7 : 0; });
+    return {p, sc, hs, y0:C.lun.y + p.daihan - 1};
+  });
+}
+function dhCard(d, cur){
+  const p = d.p, lv = lvOf(d.sc), a0 = p.daihan, a1 = p.daihan+9;
+  const st = p.chinh.length ? p.chinh : at(p.b+6).chinh, src = p.chinh.length ? p : at(p.b+6);
+  let h = `<div class="dhk ${lv.k}${cur?' cur':''}" id="dh-${p.b}"><div class="dhh"><b>${a0}–${a1} tuổi</b><span>${d.y0}–${d.y0+9}</span><span class="lvb ${lv.k}">${lv.w}</span>${cur?'<span class="tag g">Đang ở đây</span>':''}</div>`;
+  h += `<p class="dhc">Vận đi qua cung <button class="chip" data-go="${p.b}">${esc(p.cung)} (${CHI[p.b]})</button> · ${esc(p.chinh.join(', ')||'không có sao chính')}</p>`;
+  h += `<p>${esc(EX.DAIHAN[p.cung])}</p>`;
+  if (st.length) h += `<p>${p.chinh.length?'Sao chủ đạo':'Cung trống sao chính, mượn sao cung đối diện'}: ${st.map(s=>`<b>${esc(s)}</b> (${esc(PL.STAR[s].ban.split(',')[0].toLowerCase())}${src.dac[s]==='H'?', đang yếu':'MV'.includes(src.dac[s])?', đang sáng':''})`).join(', ')}.</p>`;
+  const g = [...new Set(p.phu.filter(s=>GOODS.includes(s)||['Thiên Mã','Quốc Ấn','Đường Phù','Hồng Loan','Thiên Hỷ'].includes(s)))];
+  const b = [...new Set(p.phu.filter(s=>SATS.includes(s)||s==='Thiên Hình'))];
+  if (g.length) h += `<p><span class="gd">Được giúp:</span> ${esc(g.map(s=>`${s} (${PL.PHU[s]})`).join('; '))}.</p>`;
+  if (b.length) h += `<p><span class="bd">Cần đề phòng:</span> ${esc(b.map(s=>`${s} (${PL.PHU[s]})`).join('; '))}.</p>`;
+  const bh = Object.entries(p.hoa); if (bh.length) h += `<p>${bh.map(([s,x])=>`Sao ${esc(s)} ${esc(HOAT[x])}`).join('. ')}.</p>`;
+  if (p.vong.length) h += `<p>Cung có ${esc([...new Set(p.vong)].join(' và '))} (sao cản): mọi việc trong vận này dễ chậm, đến muộn hoặc phải làm lại; bù lại, điều xấu cũng nhẹ đi.</p>`;
+  const L = d.hs.find(x=>x.h==='Hóa Lộc'), K = d.hs.find(x=>x.h==='Hóa Kỵ');
+  const hl = d.hs.map(x=>`<li><b>${hoaVN(x.h)}</b> vào chuyện ${esc(EX.TOPIC[x.q.cung])} (sao ${esc(x.s)} ở cung ${esc(x.q.cung)}): ${esc(EX.LUUHOA[x.h])}${x.h==='Hóa Kỵ'&&Object.values(x.q.hoa).includes('Hóa Kỵ')?'. Cung này vốn đã có Hóa Kỵ gốc nên càng phải cẩn thận':''}.</li>`).join('');
+  if (hl) h += `<p class="note">Trong 10 năm này, bốn sao biến hóa (tứ hóa đại hạn) rơi vào:</p><ul class="dhl">${hl}</ul>`;
+  let tip = lv.t;
+  if (L && K && L.q.b===K.q.b) tip += ` Chuyện ${EX.TOPIC[L.q.cung]} vừa có lộc vừa có vướng: được rồi dễ mất, nên chắc tay.`;
+  if (a0 <= 15) tip += ' Ở tuổi nhỏ, vận này thể hiện chủ yếu qua gia đình, sức khỏe và việc học.';
+  else if (a0 >= 66) tip += ' Ở tuổi này, tốt xấu thể hiện chủ yếu qua sức khỏe, con cháu và sự thanh thản.';
+  h += `<p class="tip">${esc(tip)}</p>`;
+  h += `<details class="yrs" data-dh="${p.b}"><summary>Xem từng năm (${d.y0}–${d.y0+9})</summary><div></div></details>`;
+  return h + '</div>';
+}
+/* Từng năm: tiểu hạn + lưu tứ hóa của năm đó */
+function yearRows(d){
+  const dir = C.male ? 1 : -1, out = [], tp = [d.p.b, md(d.p.b+4), md(d.p.b-4), md(d.p.b+6)];
+  const dK = d.hs.find(x=>x.h==='Hóa Kỵ');
+  for (let i=0;i<10;i++){
+    const y = d.y0+i, age = d.p.daihan+i, can = ((y+6)%10+10)%10, chi = md(y+8);
+    const th = at(C.luu.tieuhan + dir*(y - C.luu.year));
+    let sc = cungScore(th)*.5;
+    const lh = T.TUHOA[can].map((s,k)=>({s,h:T.HOA[k],q:findStar(s)})).filter(x=>x.q);
+    const good = [], bad = [];
+    lh.forEach(x=>{
+      const key = [th.b, d.p.b, ...tp].includes(x.q.b);
+      if (x.h==='Hóa Kỵ') { sc -= x.q.b===th.b ? 2 : key ? 1 : .3; bad.push(EX.TOPIC[x.q.cung].split(',')[0]); if (dK && dK.q.b===x.q.b) { sc -= 1.5; bad[bad.length-1] += ' (hai lần vướng, rất nên cẩn thận)'; } }
+      else if (x.h==='Hóa Lộc') { sc += x.q.b===th.b ? 2 : key ? 1 : .3; good.push(EX.TOPIC[x.q.cung].split(',')[0]); }
+      else if (x.q.b===th.b) sc += .6;
+    });
+    const both = good.filter(x=>bad.some(y=>y.startsWith(x)));
+    both.forEach(x=>{ good.splice(good.indexOf(x),1); const j=bad.findIndex(y=>y.startsWith(x)); bad[j] = x + ' (vừa có lộc vừa có vướng, được rồi dễ mất)'; });
+    const lv = sc>=2 ? 'g1' : sc<=-2 ? 'b1' : 'n';
+    out.push(`<li class="${lv}"><b>${y}</b> <span class="dac">${CAN[can]} ${CHI[chi]} · ${age} tuổi</span><br>Nổi bật: ${esc(EX.TOPIC[th.cung].split(',')[0])} (tiểu hạn ở ${esc(th.cung)}).${good.length?` <span class="gd">Thuận:</span> ${esc(good.join('; '))}.`:''}${bad.length?` <span class="bd">Cẩn thận:</span> ${esc(bad.join('; '))}.`:''}</li>`);
+  }
+  return `<ul class="yl">${out.join('')}</ul><p class="src">Mỗi năm xét tiểu hạn và bốn sao biến hóa của năm (lưu tứ hóa). Muốn xem kỹ một năm, đổi “Năm xem hạn” ở trên rồi bấm Lập lá số.</p>`;
+}
+function tronDoi(){
+  const D = daiHanList(), L = C.luu, m = at(C.menh), th = at(C.than), pd = C.P.find(p=>p.cung==='Phúc Đức');
+  const cur = D.find(d=>d.p.b===L.daihan);
+  const max = Math.max(...D.map(d=>Math.abs(d.sc)), 4);
+  let h = `<h3>Tử vi trọn đời</h3><p class="note">Cả cuộc đời chia thành từng chặng 10 năm (đại hạn). Mỗi chặng đi qua một cung trên lá số và mang màu sắc của cung đó.</p>`;
+  h += `<div class="life" role="img" aria-label="Biểu đồ vận trình theo từng 10 năm">${D.map(d=>{ const lv=lvOf(d.sc), hh=Math.round(Math.abs(d.sc)/max*46)+4; return `<button class="lb ${lv.k}${d===cur?' cur':''}" data-jump="${d.p.b}" title="${d.p.daihan}–${d.p.daihan+9} tuổi: ${lv.w}"><span class="up">${d.sc>=0?`<span class="bar" style="height:${hh}px"></span>`:''}</span><span class="dn">${d.sc<0?`<span class="bar" style="height:${hh}px"></span>`:''}</span><span class="la">${d.p.daihan}</span></button>`; }).join('')}</div>`;
+  h += `<p class="note lgd"><span class="lvb g2">Rất thuận</span><span class="lvb g1">Thuận</span><span class="lvb n">Bình thường</span><span class="lvb b1">Thử thách</span><span class="lvb b2">Khó khăn</span> · cột cao trên là thuận, cột dưới là khó. Bấm vào cột để tới chặng đó.</p>`;
+  const ph = [['Tuổi trẻ (tiền vận, dưới 30 tuổi)', d=>d.p.daihan+5<30], ['Trung niên (trung vận, 30–55 tuổi)', d=>d.p.daihan+5>=30&&d.p.daihan+5<55], ['Về già (hậu vận, từ 55 tuổi)', d=>d.p.daihan+5>=55]];
+  h += `<h4>Ba chặng lớn của đời</h4>`;
+  ph.forEach(([t,f])=>{ const ds = D.filter(f); if (!ds.length) return; const av = ds.reduce((a,d)=>a+d.sc,0)/ds.length, lv = lvOf(av);
+    h += `<p><b>${t}:</b> <span class="lvb ${lv.k}">${lv.w}</span> ${esc(PHASE[lv.k])}</p>`; });
+  const srt = [...D].filter(d=>d.p.daihan>=13 && d.p.daihan<76).sort((a,b)=>b.sc-a.sc);
+  const best = srt.slice(0,2), worst = srt.slice(-2).reverse();
+  h += `<p><span class="gd">Giai đoạn nên tận dụng nhất:</span> ${best.map(d=>`${d.p.daihan}–${d.p.daihan+9} tuổi (${d.y0}–${d.y0+9}, vận ở cung ${esc(d.p.cung)})`).join('; ')}.</p>`;
+  h += `<p><span class="bd">Giai đoạn cần giữ mình nhất:</span> ${worst.map(d=>`${d.p.daihan}–${d.p.daihan+9} tuổi (${d.y0}–${d.y0+9}, vận ở cung ${esc(d.p.cung)})`).join('; ')}.</p>`;
+  h += `<h4>Nền tảng cả đời</h4>`;
+  h += `<p><b>Bản thân (cung Mệnh):</b> ${esc(plainShort(m))}</p>`;
+  h += `<p><b>Nửa đời sau (cung Thân ở ${esc(th.cung)}):</b> ${esc(THANCU[th.cung]||`Thân nằm ở cung ${th.cung}: về sau chuyện ${EX.TOPIC[th.cung]} trở thành mối quan tâm lớn.`)}</p>`;
+  const pds = cungScore(pd), pdl = lvOf(pds);
+  h += `<p><b>Phúc phần (cung Phúc Đức):</b> ${esc(plainShort(pd))} ${esc(PHUC[pdl.k])}</p>`;
+  h += `<p>${esc(QH[T.quanHe(C.banMenhH,C.cucH)])}</p>`;
+  h += `<h4>Từng chặng 10 năm</h4>` + D.map(d=>dhCard(d, d===cur)).join('');
+  h += `<p class="src">Điểm tốt xấu của mỗi chặng do app tự tính từ độ sáng của sao chính, tứ hóa gốc và tứ hóa đại hạn, các sao tốt (Tả Hữu, Xương Khúc, Khôi Việt, Lộc Tồn), sao xấu (Kình Đà, Hỏa Linh, Không Kiếp), Tuần Triệt và vòng Trường Sinh, có tính cả các cung chiếu về. Đây là cách ước lượng đơn giản theo kiến thức tử vi phổ thông, chỉ để tham khảo.</p>`;
+  return h;
+}
+const PHASE = {g2:'Giai đoạn này rất được vận hỗ trợ, nên tận dụng tối đa.', g1:'Nhìn chung thuận lợi, cố gắng sẽ có thành quả.', n:'Bình ổn, có lúc lên lúc xuống; thành quả phụ thuộc nhiều vào sự chăm chỉ của bạn.', b1:'Thăng trầm nhiều hơn, cần kiên nhẫn và tích lũy cho chặng sau.', b2:'Vất vả, nên sống chắc chắn, giữ gìn sức khỏe và tài sản.'};
+const PHUC = {g2:'Phúc dày: cả đời hay gặp may, gặp nạn có người cứu, về già an nhàn.', g1:'Phúc khá: được hưởng phúc dòng họ, tuổi già tương đối thong thả.', n:'Phúc ở mức vừa: tự mình vun đắp thêm bằng việc thiện và sống tử tế thì về sau sẽ an vui.', b1:'Phúc mỏng: hay phải tự lo, nên năng làm việc thiện, giữ hòa khí trong họ hàng.', b2:'Phúc kém: đời nhiều lo nghĩ, càng nên tu tâm, sống thiện và giữ gìn sức khỏe tinh thần.'};
 
 // ---------- tra cứu sách ----------
 let libLoaded=false, curChap=0, shown=0;
